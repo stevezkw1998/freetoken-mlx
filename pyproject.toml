@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "freetoken-mlx"
+version = "0.1.0"
+description = "Minimal expert-streaming Qwen MoE PoC for Apple Silicon"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+dependencies = [
+  "mlx>=0.22; platform_system == 'Darwin' and platform_machine == 'arm64'",
+  "mlx-lm>=0.28; platform_system == 'Darwin' and platform_machine == 'arm64'",
+  "huggingface-hub>=0.27",
+]
+
+[project.scripts]
+freetoken-mlx = "freetoken_mlx.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
