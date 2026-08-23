@@ -10,6 +10,7 @@ def _print_help(file: TextIO) -> None:
         """usage: ft <command> [args]
 
 Commands:
+  generate    Generate locally (minimal MLX backend on Apple Silicon)
   serve       Start the FreeToken API server
   shell       Chat with a FreeToken server in the terminal
   ctl         Query and manage a running FreeToken server
@@ -29,6 +30,13 @@ def _run_serve(argv: list[str]) -> int:
 
     launch_server(argv=argv, prog="ft serve")
     return 0
+
+
+def _run_generate(argv: list[str]) -> int:
+    # Keep this lazy: the MLX command must not import torch/flashlib/CUDA.
+    from freetoken.mlx_backend import main
+
+    return main(argv)
 
 
 def _run_shell(argv: list[str]) -> int:
@@ -91,6 +99,7 @@ def _run_bench(argv: list[str]) -> int:
 
 
 COMMANDS = {
+    "generate": "_run_generate",
     "serve": "_run_serve",
     "shell": "_run_shell",
     "ctl": "_run_ctl",

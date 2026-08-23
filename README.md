@@ -56,6 +56,21 @@ For More details:
 - [Supported models](https://github.com/FlashML-org/FreeToken/blob/main/docs/models.md)
 - [CLI reference](https://github.com/FlashML-org/FreeToken/blob/main/docs/cli.md)
 
+### Minimal MLX backend (Apple Silicon)
+
+The first MLX backend supports only `Qwen/Qwen1.5-MoE-A2.7B`, batch size 1, and
+local generation. Dense Qwen operations use MLX; routed experts are detached
+from the model and served through FreeToken's unified cross-layer expert bank
+and LRU offload cache. Each selected expert is materialized on a cache miss and
+computed by MLX. Cache hit, miss, and eviction events are written to stderr.
+
+```bash
+uv venv --python 3.12 --seed && uv pip install -e '.[mlx]' && .venv/bin/ft generate --backend mlx --model Qwen/Qwen1.5-MoE-A2.7B --prompt 'Hello' --raw-prompt --max-tokens 1 --batch-size 1 --moe-cache-size 4
+```
+
+This path does not build or import the CUDA extensions on macOS. A small cache
+such as 4 is recommended on 16 GiB Macs and makes eviction easy to observe.
+
 ## Citation
 
 If you use FreeToken for your research, please cite our [paper](https://arxiv.org/abs/2608.16157):
