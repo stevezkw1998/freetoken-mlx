@@ -40,6 +40,7 @@ class MLXCliTest(unittest.TestCase):
         self.assertFalse(args.detailed_timing)
         self.assertIsNone(args.grouped_gemv)
         self.assertIsNone(args.async_overlap)
+        self.assertEqual(args.cache_policy, "auto")
         self.assertIsNone(args.draft_model)
         self.assertEqual(args.num_draft_tokens, 2)
         self.assertEqual(args.residency, "auto")

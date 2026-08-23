@@ -48,6 +48,12 @@ class MLXOffloadMoeCacheTest(unittest.TestCase):
         with self.assertRaises(IndexError):
             cache.ensure_expert(0, 2)
 
+        with self.assertRaisesRegex(ValueError, "policy"):
+            MLXOffloadMoeCache(
+                ExpertBanks("bf16", {"experts": (object(),)}),
+                1, 1, lambda s, e: e, eviction_policy="unknown",
+            )
+
     def test_resize_evicts_lru(self):
         cache = MLXOffloadMoeCache(
             ExpertBanks("bf16", {"experts": (object(),)}), 3, 3, lambda s, e: e
@@ -58,6 +64,20 @@ class MLXOffloadMoeCacheTest(unittest.TestCase):
         self.assertEqual(cache.stats()["resident"], 1)
         self.assertEqual(cache.stats()["capacity"], 1)
         self.assertEqual(cache.stats()["evictions"], 2)
+
+    def test_slru_protects_reused_expert_from_scan(self):
+        cache = MLXOffloadMoeCache(
+            ExpertBanks("bf16", {"experts": (object(),)}),
+            6, 3, lambda _source, expert: expert, eviction_policy="slru",
+        )
+        cache.ensure_expert(0, 0)
+        cache.ensure_expert(0, 1)
+        cache.ensure_expert(0, 0)  # promote expert 0
+        for expert in (2, 3, 4, 5):
+            cache.ensure_expert(0, expert)
+        misses = cache.stats()["misses"]
+        self.assertEqual(cache.ensure_expert(0, 0), 0)
+        self.assertEqual(cache.stats()["misses"], misses)
 
 
 if __name__ == "__main__":

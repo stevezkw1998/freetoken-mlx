@@ -134,6 +134,16 @@ def _resolve_shard_cache_size(
     return min(8, num_shards) if quantized_experts else 1
 
 
+def _resolve_cache_policy(
+    requested: str, *, profile: str, quantized_experts: bool,
+) -> str:
+    if requested not in {"auto", "lru", "slru"}:
+        raise ValueError("MLX expert cache policy must be auto, lru, or slru")
+    if requested != "auto":
+        return requested
+    return "slru" if profile == "performance" and quantized_experts else "lru"
+
+
 def _expert_storage_bytes(
     hidden_size: int, intermediate_size: int,
     quantization: dict[str, Any] | None,
@@ -420,6 +430,7 @@ def load_model_with_freetoken_cache(
     detailed_timing: bool = False,
     grouped_gemv: bool = False,
     async_overlap: bool = False,
+    cache_policy: str = "auto",
     expert_cache_budget_bytes: int | None = None,
 ):
     (mx, nn, stream_generate, swiglu, load_tokenizer, load_config,
@@ -452,6 +463,10 @@ def load_model_with_freetoken_cache(
         )
     model = Model(ModelArgs.from_dict(config))
     expert_quantization = _expert_quantization(config)
+    cache_policy = _resolve_cache_policy(
+        cache_policy, profile=profile,
+        quantized_experts=expert_quantization is not None,
+    )
     global_quantization = config.get("quantization")
     dense_quantization = (
         _expert_quantization({"quantization": global_quantization})
@@ -569,6 +584,7 @@ def load_model_with_freetoken_cache(
     cache = MLXOffloadMoeCache(
         banks, num_experts, cache_size,
         _make_materializer(mx, shard_pool, eager=profile != "performance"),
+        eviction_policy=cache_policy,
         log=log,
     )
     if grouped_gemv and expert_quantization is not None and log is not None:
@@ -600,6 +616,7 @@ def load_model_with_freetoken_cache(
     tokenizer = load_tokenizer(model_path, eos_token_ids=config.get("eos_token_id"))
     backend_info = {
         "grouped_gemv": grouped_expert is not None,
+        "cache_policy": cache_policy,
         "expert_quantization": expert_quantization,
         "expert_bytes": expert_bytes,
     }
@@ -891,6 +908,7 @@ def run(args: argparse.Namespace) -> int:
         detailed_timing=args.detailed_timing,
         grouped_gemv=grouped_gemv,
         async_overlap=async_overlap,
+        cache_policy=args.cache_policy,
         expert_cache_budget_bytes=decision["offload_expert_cache_budget_bytes"],
     )
     draft_model = None
@@ -906,6 +924,7 @@ def run(args: argparse.Namespace) -> int:
         "residency": decision,
         "grouped_gemv": backend_info["grouped_gemv"],
         "async_overlap": async_overlap,
+        "cache_policy": backend_info["cache_policy"],
         "expert_quantization": backend_info["expert_quantization"],
         "expert_cache": cache.stats(),
         "memory": {
@@ -977,6 +996,10 @@ def build_parser() -> argparse.ArgumentParser:
             "overlap shared expert compute and cache misses "
             "(default: performance profile)"
         ),
+    )
+    parser.add_argument(
+        "--cache-policy", choices=("auto", "lru", "slru"), default="auto",
+        help="expert eviction policy (default: auto)",
     )
     parser.add_argument(
         "--raw-prompt", action="store_true",

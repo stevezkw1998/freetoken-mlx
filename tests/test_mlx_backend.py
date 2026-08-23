@@ -20,6 +20,7 @@ from freetoken.mlx_backend import (
     _linear,
     _make_cached_switch,
     _make_materializer,
+    _resolve_cache_policy,
     _resolve_shard_cache_size,
     _select_residency,
     _validate_draft_tokenizer,
@@ -110,6 +111,20 @@ class ExpertQuantizationTest(unittest.TestCase):
         self.assertEqual(_resolve_shard_cache_size(
             3, quantized_experts=False, num_shards=8,
         ), 3)
+
+    def test_adaptive_policy_is_limited_to_quantized_performance_profile(self):
+        self.assertEqual(_resolve_cache_policy(
+            "auto", profile="performance", quantized_experts=True,
+        ), "slru")
+        self.assertEqual(_resolve_cache_policy(
+            "auto", profile="stable", quantized_experts=True,
+        ), "lru")
+        self.assertEqual(_resolve_cache_policy(
+            "auto", profile="performance", quantized_experts=False,
+        ), "lru")
+        self.assertEqual(_resolve_cache_policy(
+            "slru", profile="stable", quantized_experts=False,
+        ), "slru")
 
 
 class DraftTokenizerTest(unittest.TestCase):

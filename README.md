@@ -109,9 +109,11 @@ cache budget; FreeToken refuses to start if the requested headroom cannot be kep
 For longer generations, `--profile performance` uses a benchmarked larger
 expert cache, evaluates the MLX graph every eight MoE layers, lets decode
 materialize expert weights in that bounded graph, and dispatches the selected
-top-4 experts through MLX's installed BF16 GEMV template. It also submits the
-independent shared expert before CPU cache admission, overlapping its Metal
-compute with safetensors lookup on misses. On an M4 16GB, Qwen1.5-MoE-A2.7B
+top-4 experts through MLX's installed BF16 GEMV template. Quantized experts use
+an adaptive segmented LRU: its protected segment stays small during short
+requests, then retains experts that prove hot over a longer decode. It also
+submits the independent shared expert before CPU cache admission, overlapping
+its Metal compute with safetensors lookup on misses. On an M4 16GB, Qwen1.5-MoE-A2.7B
 BF16 generated 32 tokens at 1.88 tok/s versus 1.43 tok/s for the stable profile,
 with identical output and a 5.83GB MLX peak. In an interleaved same-session A/B,
 shared-expert overlap reduced the 32-token median from 17.56 to 17.01 seconds;
@@ -137,6 +139,14 @@ roughly 3.6 to 5.0 tok/s and BF16-dense/Q4-expert decode from 3.20 to 4.42 tok/s
 on the test M4. Pure BF16 keeps the conservative one-shard default because
 retaining more mappings did not improve its measured throughput. Override the
 automatic choice with `--shard-cache-size` when profiling another checkpoint.
+
+With a fixed 864-expert cache, the adaptive policy changed a 32-token mixed-Q4
+run by only one miss (1,128 versus 1,127 for LRU). Over 128 generated tokens it
+reduced misses from 3,801 to 3,489 (8.2%) and reduced elapsed time from a
+two-run LRU mean of 18.47 seconds to 17.12 seconds in the validation run, about
+4% higher throughput. Peak MLX memory remained 8.02GB. `--profile stable` and
+pure-BF16 checkpoints retain the original LRU policy; use `--cache-policy lru`
+to reproduce the baseline explicitly.
 
 MLX affine-quantized checkpoints are also served through the same FreeToken
 expert bank and cache. Packed weights, scales, and biases are loaded only for
