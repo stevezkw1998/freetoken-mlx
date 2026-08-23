@@ -74,6 +74,18 @@ By default FreeToken caps MLX at 90% of Metal's recommended working set and
 limits the allocator's free-buffer cache to 256 MiB, leaving macOS and other
 applications headroom. Use `--memory-limit-gb` to lower the cap further.
 
+Residency is adaptive by default. Before loading weights, FreeToken estimates
+the native mlx-lm peak from the target and optional draft checkpoints, reserves
+2GB for macOS and other processes, checks MLX's recommended working set, and
+queries current macOS memory pressure. It uses native resident mlx-lm when all
+budgets are safe and switches to the real FreeToken expert bank/offload path
+otherwise. The JSON report records the selected path, budgets, estimate, and
+reason under `residency`. Use `--system-headroom-gb` to reserve more memory, or
+`--residency resident|offload` to override the decision for measurement and
+debugging. Mixed expert-only checkpoints always select FreeToken offload. When
+speculative decoding is enabled, the resident draft is deducted from the expert
+cache budget; FreeToken refuses to start if the requested headroom cannot be kept.
+
 For longer generations, `--profile performance` uses a benchmarked larger
 expert cache, evaluates the MLX graph every eight MoE layers, lets decode
 materialize expert weights in that bounded graph, and dispatches the selected
@@ -104,7 +116,7 @@ selected experts; the JSON report identifies the format in
 peak included 1,286 real cache misses and 439 evictions:
 
 ```bash
-.venv/bin/ft generate --backend mlx --model mlx-community/Qwen1.5-MoE-A2.7B-4bit --prompt Hello --raw-prompt --max-tokens 32 --profile performance --quiet-cache
+.venv/bin/ft generate --backend mlx --model mlx-community/Qwen1.5-MoE-A2.7B-4bit --prompt Hello --raw-prompt --max-tokens 32 --profile performance --residency offload --quiet-cache
 ```
 
 Speculative decoding is opt-in because it trades memory for speed and depends
@@ -117,7 +129,7 @@ Short 8-token generation was slower, so do not enable this for very short
 replies:
 
 ```bash
-.venv/bin/ft generate --backend mlx --model mlx-community/Qwen1.5-MoE-A2.7B-4bit --draft-model mlx-community/Qwen1.5-0.5B-4bit --num-draft-tokens 2 --prompt Hello --raw-prompt --max-tokens 64 --profile performance --quiet-cache
+.venv/bin/ft generate --backend mlx --model mlx-community/Qwen1.5-MoE-A2.7B-4bit --draft-model mlx-community/Qwen1.5-0.5B-4bit --num-draft-tokens 2 --prompt Hello --raw-prompt --max-tokens 64 --profile performance --residency offload --quiet-cache
 ```
 
 A grouped quantized-expert experiment was rejected rather than shipped as a

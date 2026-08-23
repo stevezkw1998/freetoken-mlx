@@ -1,6 +1,11 @@
 from __future__ import annotations
 
+import json
+import tempfile
 import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 import mlx.core as mx
 import mlx.nn as nn
@@ -15,6 +20,7 @@ from freetoken.mlx_backend import (
     _linear,
     _make_cached_switch,
     _make_materializer,
+    _select_residency,
     _validate_draft_tokenizer,
 )
 from freetoken.expert_banks import ExpertBanks
@@ -113,6 +119,121 @@ class DraftTokenizerTest(unittest.TestCase):
             _validate_draft_tokenizer(
                 self.Tokenizer({"hello": 1}), self.Tokenizer({"hello": 2})
             )
+
+
+class ResidencySelectionTest(unittest.TestCase):
+    class FakeMX:
+        @staticmethod
+        def device_info():
+            return {
+                "max_recommended_working_set_size": 12 << 30,
+                "memory_size": 16 << 30,
+            }
+
+    @staticmethod
+    def args(residency="auto"):
+        return SimpleNamespace(
+            residency=residency,
+            memory_limit_gb=None,
+            system_headroom_gb=2.0,
+        )
+
+    def make_model(self, root: Path, *, mixed=False, size_bytes=None):
+        model = root / "model"
+        model.mkdir()
+        config = {
+            "model_type": "qwen2_moe",
+            "hidden_size": 2,
+            "moe_intermediate_size": 4,
+        }
+        if mixed:
+            config["freetoken_expert_quantization"] = {
+                "mode": "affine", "group_size": 64, "bits": 4,
+            }
+        (model / "config.json").write_text(json.dumps(config))
+        payload_size = size_bytes or 7
+        tensor_name = (
+            "model.layers.0.mlp.experts.0.up_proj.weight"
+            if size_bytes is not None else "model.embed_tokens.weight"
+        )
+        header = json.dumps({
+            tensor_name: {
+                "dtype": "U8", "shape": [payload_size],
+                "data_offsets": [0, payload_size],
+            },
+        }).encode()
+        weights = model / "model-01.safetensors"
+        with weights.open("wb") as stream:
+            stream.write(len(header).to_bytes(8, "little"))
+            stream.write(header)
+            stream.truncate(8 + len(header) + payload_size)
+        return model
+
+    @patch("freetoken.mlx_backend._memory_pressure_available")
+    def test_auto_uses_resident_when_estimate_fits(self, available):
+        available.return_value = 14 << 30
+        with tempfile.TemporaryDirectory() as directory:
+            model = self.make_model(Path(directory), size_bytes=6 << 30)
+            decision = _select_residency(
+                self.args(), model, None, self.FakeMX,
+            )
+        self.assertEqual(decision["selected"], "resident")
+        self.assertEqual(decision["reason"], "resident_is_safe")
+
+    @patch("freetoken.mlx_backend._memory_pressure_available")
+    def test_auto_forces_mixed_checkpoint_through_freetoken(self, available):
+        available.return_value = 14 << 30
+        with tempfile.TemporaryDirectory() as directory:
+            model = self.make_model(Path(directory), mixed=True)
+            decision = _select_residency(
+                self.args(), model, None, self.FakeMX,
+            )
+        self.assertEqual(decision["selected"], "offload")
+        self.assertIn("requires_freetoken", decision["reason"])
+
+    @patch("freetoken.mlx_backend._memory_pressure_available")
+    def test_auto_preserves_headroom_during_memory_pressure(self, available):
+        available.return_value = 7 << 30
+        with tempfile.TemporaryDirectory() as directory:
+            model = self.make_model(Path(directory), size_bytes=6 << 30)
+            decision = _select_residency(
+                self.args(), model, None, self.FakeMX,
+            )
+        self.assertEqual(decision["selected"], "offload")
+        self.assertIn("current_pressure", decision["reason"])
+
+    @patch("freetoken.mlx_backend._memory_pressure_available")
+    def test_offload_reserves_full_draft_from_expert_cache(self, available):
+        available.return_value = 14 << 30
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            model = self.make_model(root)
+            draft = root / "draft"
+            draft.mkdir()
+            (draft / "model.safetensors").write_bytes(b"d" * 1024)
+            decision = _select_residency(
+                self.args("offload"), model, draft, self.FakeMX,
+            )
+        self.assertGreater(decision["offload_draft_reserve_bytes"], 1024)
+        self.assertEqual(
+            decision["offload_expert_cache_budget_bytes"],
+            min(
+                int(decision["offload_total_budget_bytes"] * 0.20),
+                decision["offload_total_budget_bytes"]
+                - decision["offload_base_reserve_bytes"]
+                - decision["offload_draft_reserve_bytes"],
+            ),
+        )
+
+    @patch("freetoken.mlx_backend._memory_pressure_available")
+    def test_refuses_to_start_when_offload_cannot_preserve_headroom(self, available):
+        available.return_value = 2 << 30
+        with tempfile.TemporaryDirectory() as directory:
+            model = self.make_model(Path(directory))
+            with self.assertRaisesRegex(RuntimeError, "insufficient safe memory"):
+                _select_residency(
+                    self.args("offload"), model, None, self.FakeMX,
+                )
 
 
 class ShardPoolTest(unittest.TestCase):

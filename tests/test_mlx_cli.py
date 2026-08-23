@@ -42,6 +42,8 @@ class MLXCliTest(unittest.TestCase):
         self.assertIsNone(args.async_overlap)
         self.assertIsNone(args.draft_model)
         self.assertEqual(args.num_draft_tokens, 2)
+        self.assertEqual(args.residency, "auto")
+        self.assertEqual(args.system_headroom_gb, 2.0)
 
     def test_performance_profile_is_available(self):
         args = build_parser().parse_args([

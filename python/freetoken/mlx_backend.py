@@ -7,6 +7,7 @@ import glob
 import json
 import platform
 import re
+import subprocess
 import sys
 import time
 from collections import OrderedDict
@@ -17,6 +18,10 @@ from freetoken.expert_banks import ExpertBanks
 from freetoken.mlx_cache import MLXOffloadMoeCache
 
 SUPPORTED_MODEL_TYPE = "qwen2_moe"
+EXPERT_WEIGHT_RE = re.compile(
+    r"^model\.layers\.(\d+)\.mlp\.experts\.(\d+)\."
+    r"(up_proj|gate_proj|down_proj)\.(weight|scales|biases|bias)$"
+)
 
 
 def _mlx_imports():
@@ -407,6 +412,7 @@ def load_model_with_freetoken_cache(
     detailed_timing: bool = False,
     grouped_gemv: bool = False,
     async_overlap: bool = False,
+    expert_cache_budget_bytes: int | None = None,
 ):
     (mx, nn, stream_generate, swiglu, load_tokenizer, load_config,
      Model, ModelArgs) = _mlx_imports()
@@ -449,17 +455,13 @@ def load_model_with_freetoken_cache(
     # Keep raw per-expert tensors independent. mlx-lm's normal sanitize() stacks
     # all 60 experts per layer; evaluating one slice can then materialize that
     # whole stack and defeats offload on a 16 GiB Mac.
-    expert_re = re.compile(
-        r"^model\.layers\.(\d+)\.mlp\.experts\.(\d+)\."
-        r"(up_proj|gate_proj|down_proj)\.(weight|scales|biases|bias)$"
-    )
     rows: list[list[dict[str, dict[str, Any]]]] = [
         [dict() for _ in range(num_experts)] for _ in range(num_layers)
     ]
     dense_weights = {}
     for weight_file in glob.glob(str(model_path / "model*.safetensors")):
         for name, value in mx.load(weight_file).items():
-            match = expert_re.match(name)
+            match = EXPERT_WEIGHT_RE.match(name)
             if match is None:
                 dense_weights[name] = value
                 continue
@@ -520,9 +522,16 @@ def load_model_with_freetoken_cache(
         expert_quantization,
     )
     cache_fraction = 0.40 if expert_quantization is not None else 0.20
+    cache_budget = (
+        expert_cache_budget_bytes
+        if expert_cache_budget_bytes is not None
+        else int(memory_limit * cache_fraction)
+    )
+    if cache_budget < 0:
+        raise ValueError("expert cache budget cannot be negative")
     safe_slots = min(
         num_layers * num_experts,
-        max(1, int(memory_limit * cache_fraction) // expert_bytes),
+        max(1, cache_budget // expert_bytes),
     )
     if profile == "performance":
         cache_size = safe_slots
@@ -582,36 +591,171 @@ def load_model_with_freetoken_cache(
     )
 
 
-def run(args: argparse.Namespace) -> int:
-    if args.batch_size != 1:
-        raise ValueError("the first MLX backend supports only --batch-size 1")
-    grouped_gemv = (
-        args.grouped_gemv
-        if args.grouped_gemv is not None
-        else args.profile == "performance"
+def _resolve_model_path(model: str) -> Path:
+    path = Path(model).expanduser()
+    if path.exists():
+        return path.resolve()
+    from huggingface_hub import snapshot_download
+
+    return Path(snapshot_download(
+        model,
+        allow_patterns=[
+            "*.json", "*.jinja", "*.model", "*.py", "*.safetensors",
+            "*.tiktoken", "*.txt",
+        ],
+    ))
+
+
+def _memory_pressure_available(total_memory: int) -> int | None:
+    """Return macOS's reclaimable-memory estimate without adding a dependency."""
+    try:
+        result = subprocess.run(
+            ["memory_pressure", "-Q"], check=True, capture_output=True,
+            text=True, timeout=2,
+        )
+        match = re.search(r"free percentage:\s*(\d+)%", result.stdout)
+        if match is not None:
+            return total_memory * int(match.group(1)) // 100
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return None
+
+
+def _checkpoint_storage(model_path: Path) -> tuple[int, int]:
+    """Return checkpoint and non-expert payload bytes from safetensors headers."""
+    files = list(model_path.glob("model*.safetensors"))
+    if not files:
+        raise FileNotFoundError(f"no model safetensors found in {model_path}")
+    checkpoint_bytes = sum(path.stat().st_size for path in files)
+    dense_bytes = 0
+    for path in files:
+        with path.open("rb") as stream:
+            raw_length = stream.read(8)
+            if len(raw_length) != 8:
+                raise ValueError(f"invalid safetensors header in {path}")
+            header_length = int.from_bytes(raw_length, "little")
+            if header_length <= 0 or header_length > path.stat().st_size - 8:
+                raise ValueError(f"invalid safetensors header length in {path}")
+            header = json.loads(stream.read(header_length))
+        for name, metadata in header.items():
+            if name == "__metadata__" or EXPERT_WEIGHT_RE.match(name):
+                continue
+            start, end = metadata["data_offsets"]
+            dense_bytes += int(end) - int(start)
+    return checkpoint_bytes, dense_bytes
+
+
+def _select_residency(args, model_path: Path, draft_path: Path | None, mx):
+    config = json.loads((model_path / "config.json").read_text())
+    if config.get("model_type") != SUPPORTED_MODEL_TYPE:
+        raise ValueError(
+            f"MLX backend supports exactly model_type={SUPPORTED_MODEL_TYPE!r}; "
+            f"got {config.get('model_type')!r}"
+        )
+    device_info = mx.device_info()
+    recommended = int(device_info["max_recommended_working_set_size"])
+    total_memory = int(device_info["memory_size"])
+    memory_limit = (
+        int(args.memory_limit_gb * (1 << 30))
+        if args.memory_limit_gb is not None else int(recommended * 0.90)
     )
-    async_overlap = (
-        args.async_overlap
-        if args.async_overlap is not None
-        else args.profile == "performance"
+    if memory_limit < (2 << 30) or memory_limit >= total_memory:
+        raise ValueError("MLX memory limit must be at least 2 GiB and below physical memory")
+    headroom = int(args.system_headroom_gb * (1 << 30))
+    if headroom < 0 or headroom >= total_memory:
+        raise ValueError("system headroom must be non-negative and below physical memory")
+    weight_bytes, dense_bytes = _checkpoint_storage(model_path)
+    draft_bytes = (
+        sum(path.stat().st_size for path in draft_path.glob("model*.safetensors"))
+        if draft_path is not None else 0
     )
-    (mx, stream_generate, model, tokenizer, cache,
-     memory_limit, shard_pool, backend_info) = load_model_with_freetoken_cache(
-        args.model,
-        args.moe_cache_size,
-        verbose=not args.quiet_cache,
-        memory_limit_gb=args.memory_limit_gb,
-        allocator_cache_mb=args.allocator_cache_mb,
-        shard_cache_size=args.shard_cache_size,
-        eval_interval=args.eval_interval,
-        profile=args.profile,
-        detailed_timing=args.detailed_timing,
-        grouped_gemv=grouped_gemv,
-        async_overlap=async_overlap,
+    if draft_path is not None and draft_bytes == 0:
+        raise FileNotFoundError(f"no draft-model safetensors found in {draft_path}")
+    # Measured resident MLX peaks track checkpoint bytes closely. Add 5% for
+    # packing/alignment plus 512 MiB for prompt/KV/runtime allocations.
+    estimated_peak = int((weight_bytes + draft_bytes) * 1.05) + (512 << 20)
+    pressure_available = _memory_pressure_available(total_memory)
+    budgets = {
+        "mlx_working_set": memory_limit,
+        "physical_headroom": total_memory - headroom,
+    }
+    if pressure_available is not None:
+        budgets["current_pressure"] = max(0, pressure_available - headroom)
+
+    mixed_experts = config.get("freetoken_expert_quantization") is not None
+    if args.residency == "resident" and mixed_experts:
+        raise ValueError(
+            "mixed expert checkpoints require --residency offload or auto"
+        )
+    if args.residency != "auto":
+        selected = args.residency
+        reason = "forced_by_user"
+    elif mixed_experts:
+        selected = "offload"
+        reason = "mixed_expert_checkpoint_requires_freetoken"
+    else:
+        failed = next(
+            (name for name, budget in budgets.items() if estimated_peak > budget),
+            None,
+        )
+        selected = "offload" if failed is not None else "resident"
+        reason = f"estimated_peak_exceeds_{failed}" if failed else "resident_is_safe"
+
+    # A speculative draft remains fully resident even while the target experts
+    # are offloaded. Reserve its checkpoint plus packing/runtime overhead from
+    # both the process budget and the expert-cache allowance. This prevents the
+    # target cache from filling memory that the draft needs later in generation.
+    offload_total_budget = min(budgets.values())
+    draft_reserve = (
+        int(draft_bytes * 1.10) + (256 << 20) if draft_bytes else 0
     )
-    draft_model = None
-    if args.draft_model is not None:
-        draft_model = _load_draft_model(args.draft_model, tokenizer)
+    # Dense/shared tensors remain resident on the FreeToken path. Safetensors
+    # headers let us account for them precisely without mapping model payloads.
+    offload_base_reserve = int(dense_bytes * 1.10) + (512 << 20)
+    offload_model_budget = max(0, offload_total_budget - draft_reserve)
+    quantized_experts = (
+        mixed_experts or config.get("quantization") is not None
+    )
+    cache_fraction = 0.40 if quantized_experts else 0.20
+    expert_cache_budget = max(
+        0,
+        min(
+            int(offload_total_budget * cache_fraction),
+            offload_total_budget - offload_base_reserve - draft_reserve,
+        ),
+    )
+    one_expert_bytes = _expert_storage_bytes(
+        int(config["hidden_size"]), int(config["moe_intermediate_size"]),
+        _expert_quantization(config),
+    )
+    if selected == "offload" and expert_cache_budget < one_expert_bytes:
+        raise RuntimeError(
+            "insufficient safe memory for FreeToken offload after reserving "
+            "dense weights, runtime, system headroom, and the speculative draft; "
+            "close memory-heavy applications, remove --draft-model, or lower "
+            "--system-headroom-gb"
+        )
+    return {
+        "requested": args.residency,
+        "selected": selected,
+        "reason": reason,
+        "checkpoint_bytes": weight_bytes,
+        "dense_checkpoint_bytes": dense_bytes,
+        "draft_checkpoint_bytes": draft_bytes,
+        "estimated_resident_peak_bytes": estimated_peak,
+        "memory_limit_bytes": memory_limit,
+        "system_headroom_bytes": headroom,
+        "pressure_available_bytes": pressure_available,
+        "resident_budgets": budgets,
+        "offload_total_budget_bytes": offload_total_budget,
+        "offload_draft_reserve_bytes": draft_reserve,
+        "offload_base_reserve_bytes": offload_base_reserve,
+        "offload_model_budget_bytes": offload_model_budget,
+        "offload_expert_cache_budget_bytes": expert_cache_budget,
+    }
+
+
+def _generate(mx, stream_generate, model, tokenizer, draft_model, args):
     prompt = args.prompt
     if not args.raw_prompt and getattr(tokenizer, "chat_template", None):
         prompt = tokenizer.apply_chat_template(
@@ -635,13 +779,9 @@ def run(args: argparse.Namespace) -> int:
         accepted_draft_tokens += int(response.from_draft)
     mx.synchronize()
     print()
-    report = {
-        "backend": "mlx",
-        "model_type": SUPPORTED_MODEL_TYPE,
-        "profile": args.profile,
-        "grouped_gemv": backend_info["grouped_gemv"],
-        "async_overlap": async_overlap,
-        "expert_quantization": backend_info["expert_quantization"],
+    return {
+        "generated_tokens": generated,
+        "elapsed_seconds": time.perf_counter() - started,
         "speculative": {
             "enabled": draft_model is not None,
             "draft_model": args.draft_model,
@@ -651,8 +791,104 @@ def run(args: argparse.Namespace) -> int:
                 accepted_draft_tokens / generated if generated else 0.0
             ),
         },
-        "generated_tokens": generated,
-        "elapsed_seconds": time.perf_counter() - started,
+    }
+
+
+def _run_resident(args, model_path: Path, draft_path: Path | None, decision, mx,
+                  stream_generate) -> int:
+    from mlx_lm.utils import load
+
+    mx.set_memory_limit(decision["memory_limit_bytes"])
+    mx.set_cache_limit(args.allocator_cache_mb << 20)
+    mx.reset_peak_memory()
+    model, tokenizer = load(str(model_path))
+    draft_model = (
+        _load_draft_model(str(draft_path), tokenizer)
+        if draft_path is not None else None
+    )
+    generation = _generate(
+        mx, stream_generate, model, tokenizer, draft_model, args,
+    )
+    config = json.loads((model_path / "config.json").read_text())
+    report = {
+        "backend": "mlx",
+        "model_type": SUPPORTED_MODEL_TYPE,
+        "profile": args.profile,
+        "residency": decision,
+        "expert_quantization": config.get("quantization"),
+        "expert_cache": None,
+        "shard_cache": None,
+        "grouped_gemv": "mlx_native",
+        "async_overlap": False,
+        "memory": {
+            "limit_bytes": decision["memory_limit_bytes"],
+            "active_bytes": mx.get_active_memory(),
+            "allocator_cache_bytes": mx.get_cache_memory(),
+            "peak_bytes": mx.get_peak_memory(),
+        },
+    } | generation
+    print(json.dumps(report, sort_keys=True))
+    return 0
+
+
+def run(args: argparse.Namespace) -> int:
+    if args.batch_size != 1:
+        raise ValueError("the first MLX backend supports only --batch-size 1")
+    (mx, _, stream_generate, _, _, _, _, _) = _mlx_imports()
+    model_path = _resolve_model_path(args.model)
+    draft_path = (
+        _resolve_model_path(args.draft_model)
+        if args.draft_model is not None else None
+    )
+    decision = _select_residency(args, model_path, draft_path, mx)
+    print(
+        f"mlx_residency selected={decision['selected']} reason={decision['reason']} "
+        f"estimated_peak={decision['estimated_resident_peak_bytes']}",
+        file=sys.stderr, flush=True,
+    )
+    if decision["selected"] == "resident":
+        return _run_resident(
+            args, model_path, draft_path, decision, mx, stream_generate,
+        )
+    grouped_gemv = (
+        args.grouped_gemv
+        if args.grouped_gemv is not None
+        else args.profile == "performance"
+    )
+    async_overlap = (
+        args.async_overlap
+        if args.async_overlap is not None
+        else args.profile == "performance"
+    )
+    (mx, stream_generate, model, tokenizer, cache,
+     memory_limit, shard_pool, backend_info) = load_model_with_freetoken_cache(
+        str(model_path),
+        args.moe_cache_size,
+        verbose=not args.quiet_cache,
+        memory_limit_gb=args.memory_limit_gb,
+        allocator_cache_mb=args.allocator_cache_mb,
+        shard_cache_size=args.shard_cache_size,
+        eval_interval=args.eval_interval,
+        profile=args.profile,
+        detailed_timing=args.detailed_timing,
+        grouped_gemv=grouped_gemv,
+        async_overlap=async_overlap,
+        expert_cache_budget_bytes=decision["offload_expert_cache_budget_bytes"],
+    )
+    draft_model = None
+    if draft_path is not None:
+        draft_model = _load_draft_model(str(draft_path), tokenizer)
+    generation = _generate(
+        mx, stream_generate, model, tokenizer, draft_model, args,
+    )
+    report = {
+        "backend": "mlx",
+        "model_type": SUPPORTED_MODEL_TYPE,
+        "profile": args.profile,
+        "residency": decision,
+        "grouped_gemv": backend_info["grouped_gemv"],
+        "async_overlap": async_overlap,
+        "expert_quantization": backend_info["expert_quantization"],
         "expert_cache": cache.stats(),
         "memory": {
             "limit_bytes": memory_limit,
@@ -662,7 +898,7 @@ def run(args: argparse.Namespace) -> int:
         },
         "shard_cache": {"capacity": shard_pool.capacity, "hits": shard_pool.hits,
                         "opens": shard_pool.opens},
-    }
+    } | generation
     if shard_pool.timing is not None:
         report["timing"] = {
             key.removesuffix("_ns") + "_ms": round(value / 1_000_000, 3)
@@ -679,6 +915,14 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--prompt", default="Hello")
     parser.add_argument("--max-tokens", type=int, default=1)
     parser.add_argument("--batch-size", type=int, default=1)
+    parser.add_argument(
+        "--residency", choices=("auto", "resident", "offload"), default="auto",
+        help="auto uses native MLX only when full residency is safe (default: auto)",
+    )
+    parser.add_argument(
+        "--system-headroom-gb", type=float, default=2.0,
+        help="memory reserved for macOS and other processes in auto mode (default: 2)",
+    )
     parser.add_argument(
         "--profile", choices=("stable", "performance"), default="stable",
         help="stable minimizes memory; performance uses the measured safe cache/eval preset",
@@ -747,8 +991,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             raise
         print(
             "FreeToken MLX stopped before exhausting system memory. "
-            "Retry with a shorter/raw prompt, a smaller --moe-cache-size, or a lower "
-            "--memory-limit-gb; if enabled, omit --draft-model to release its memory.\n"
+            "Retry with --residency offload, a shorter/raw prompt, a smaller "
+            "--moe-cache-size, or a lower --memory-limit-gb; if enabled, omit "
+            "--draft-model to release its memory.\n"
             f"MLX error: {message}",
             file=sys.stderr,
         )
