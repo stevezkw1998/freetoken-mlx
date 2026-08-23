@@ -46,10 +46,10 @@ a memory--throughput Pareto path, not universal superiority over resident MLX.
 
 \section{Motivation and contribution}
 
-Sparse activation reduces arithmetic but not the storage required for all MoE
-experts. FreeToken converts spare accelerator memory into a shared elastic
-expert cache and adapts execution to hardware bandwidth
-\citep{yang2026freetoken}. Its released implementation primarily targets CUDA.
+Sparse activation reduces arithmetic but not expert storage. Prior systems page
+experts on personal devices~\citep{xue2024moeinfinity,eliseev2023offloading,yi2023edgemoe};
+FreeToken instead builds a shared elastic cache and adapts execution to hardware
+bandwidth~\citep{yang2026freetoken}. Its release primarily targets CUDA.
 Apple Silicon instead exposes unified CPU/GPU memory through MLX
 \citep{hannun2023mlx}; eagerly materializing a large checkpoint can still
 exceed the safe working set and terminate inference or displace other
@@ -62,24 +62,6 @@ and eviction; (2) safe resident/offload selection with explicit headroom; and
 Qwen1.5-MoE-A2.7B on Apple Silicon.
 
 \section{System design}
-
-\begin{figure}[H]
-  \centering
-  \setlength{\fboxsep}{4pt}
-  \small
-  \colorbox{ftlight}{\parbox{0.20\linewidth}{\centering Dense/router/\\shared BF16}}
-  $\rightarrow$
-  \colorbox{ftlight}{\parbox{0.13\linewidth}{\centering top-$k$\\routing}}
-  $\rightarrow$
-  \colorbox{ftlight}{\parbox{0.20\linewidth}{\centering selected-expert\\MLX compute}}\\[5pt]
-  \fbox{\parbox{0.18\linewidth}{\centering safetensor\\expert bank}}
-  $\rightarrow$
-  \colorbox{ftlight}{\parbox{0.22\linewidth}{\centering bounded global\\LRU / SLRU cache}}
-  $\nearrow$
-  \caption{Only router-selected experts enter the MLX compute graph; FreeToken's
-  expert bank and bounded cache remain on the serving path.}
-  \label{fig:design}
-\end{figure}
 
 \paragraph{Execution and caching.}
 Dense attention, router, and shared-expert tensors remain resident MLX arrays.
@@ -115,6 +97,16 @@ headroom. Peaks are MLX allocator measurements rather than total macOS memory.
 The first three rows in Table~\ref{tab:results} use different token counts and
 show deployment feasibility; the final two form the controlled comparison.
 
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.90\linewidth]{figures/memory_throughput_curve.pdf}
+  \caption{Q4 cache sweep (64 tokens, $n=3$ fresh processes/point, 45s cooldown,
+  rotating order): all throughput observations and medians; misses are labelled
+  by slots. Moving 55--275 slots raised peak 5.33--6.42GB, cut misses 31.4\%,
+  and raised median throughput 4.5\%; overlapping ranges limit the claim.}
+  \label{fig:memory-curve}
+\end{figure}
+
 \begin{table}[t]
 \centering
 \caption{Measured feasibility and equal-budget precision ablation. $^*$Peak
@@ -145,26 +137,16 @@ weights in BF16. It changes routed-expert numerics and is therefore a separate
 Pareto point, not a lossless speedup.
 
 \paragraph{Controlled projection ablation.}
-We fixed simulated memory pressure, a 10GB MLX limit, 3.2GB headroom, prompt,
-and cache-byte budget, then interleaved fresh-process order Q4, mixed, mixed,
-Q4. Across two runs per layout, projection-aware precision admitted 1,015
-rather than 864 experts, cut misses by 19.1\%, and reduced paired mean time from
-17.52s to 15.77s: 8.12 versus 7.31 token/s, an 11.1\% gain at nearly identical
-peak memory. At a forced equal 864 slots over 64 tokens, it remained 3.4\%
-faster and used 0.62GB less peak memory, separating smaller packed-weight cost
-from additional cache capacity.
+With fixed pressure, a 10GB limit, 3.2GB headroom, prompt, and cache bytes, we
+interleaved two fresh runs per layout. Projection-aware precision admitted
+1,015 rather than 864 experts, cut misses 19.1\%, and reduced paired mean time
+from 17.52s to 15.77s (7.31 to 8.12 token/s, +11.1\%) at nearly equal peak.
+Forced to 864 slots, it remained 3.4\% faster and used 0.62GB less peak memory.
 
 \paragraph{Quality proxy and negative evidence.}
-A 135-token teacher-forced proxy yielded NLL 2.618 (BF16), 2.707 (Q4), 2.725
-(Q3/Q3/Q4), and 2.865 (Q3). It is too small to establish quality, so Q4 remains
-default. Dynamic expert stacking slowed 32-token time 11.9\%; a grouped-Q4
-Metal kernel slowed the end-to-end path about 4\%, suggesting expert bytes and
-residency dominate this workload.
-
-\paragraph{Scope.}
-Single-device, few-run evidence establishes BF16 feasibility under headroom and
-a cache--throughput tradeoff, not general quality or superiority; artifacts are
-released.
+A 135-token proxy yielded NLL 2.618 (BF16), 2.707 (Q4), 2.725 (Q3/Q3/Q4), and
+2.865 (Q3). It cannot establish quality, so Q4 remains default; expert stacking
+and a grouped-Q4 kernel both slowed end-to-end execution.
 
 \clearpage
 \bibliographystyle{plainnat}

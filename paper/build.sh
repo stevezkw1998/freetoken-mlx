@@ -18,6 +18,9 @@ unzip -q "$paper_build_tmp/neurips2026.zip" neurips_2026.sty \
   -d "$paper_build_tmp"
 cp "$repo_root/paper/main.tex" "$repo_root/paper/references.bib" \
   "$paper_build_tmp/"
+mkdir -p "$paper_build_tmp/figures"
+cp "$repo_root/paper/figures/memory_throughput_curve.pdf" \
+  "$paper_build_tmp/figures/"
 
 mkdir -p "$repo_root/output/pdf"
 (

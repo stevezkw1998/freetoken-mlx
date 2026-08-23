@@ -20,30 +20,28 @@ Official source: <https://mlforsystems.org/call_for_papers.html>
 
 ## Current verdict
 
-**Borderline but credible workshop submission.** The focused two-page artifact
-supports a narrow systems contribution and fits the workshop. It is not yet
-evidence for a general Apple Silicon inference result.
+**Near-ready workshop submission.** The focused two-page artifact supports a
+narrow systems contribution and fits the workshop. It is not yet evidence for
+a general Apple Silicon inference result.
 
 | Dimension | Score | Reason |
 | --- | ---: | --- |
 | Venue fit and focus | 13/15 | Directly addresses LLM serving, memory allocation, and heterogeneous accelerators. |
 | Significance | 12/15 | Makes an otherwise OOM BF16 MoE usable on a 16GB Mac and exposes a measurable Pareto tradeoff. |
 | Novelty and positioning | 10/15 | Integration is differentiated, but expert caching and mixed precision are prior ideas. |
-| Methodological validity | 12/20 | Controlled byte budgets and interleaved A/B are sound; most results remain single-device and prompt-limited. |
-| Experimental evidence | 11/20 | Real model, cache counters, memory and negative ablations; too few prompts/repeats and no standard task benchmark. |
+| Methodological validity | 14/20 | Adds a safety-gated rotating cache sweep with fresh processes, cooldowns, all observations, and bounded claims; still single-device and prompt-limited. |
+| Experimental evidence | 12/20 | Real model, memory curve, cache counters, and negative ablations; only three cooled repeats, one prompt, and no standard task benchmark. |
 | Clarity and claim discipline | 9/10 | Draft sharply distinguishes capacity, numerical tradeoff, and resident MLX. |
-| Reproducibility and limitations | 4/5 | Code, command, versions, measurements, and negative results are public; raw run logs are not yet committed. |
-| **Total** | **71/100** | Near-ready for a workshop extended abstract, exposed on evidence breadth. |
+| Reproducibility and limitations | 5/5 | Exact harness, raw reports, derived summary, plotting code, commands, versions, and rejected sustained-load protocol are public. |
+| **Total** | **75/100** | Near-ready for a workshop extended abstract, exposed on evidence breadth. |
 
 ## Highest-leverage work before August 29
 
-1. Run at least five randomized/interleaved repeats for uniform Q4 versus
-   Q3-gate/up-Q4-down on three prompts; report median and IQR.
+1. Expand the cooled cache sweep and projection A/B to at least five repeats on
+   three prompts; report median and IQR.
 2. Expand teacher-forced quality evaluation from 135 to at least 1,000 public
    tokens, ideally WikiText-2 or a similarly traceable corpus.
-3. Save raw JSON generation reports and the exact benchmark harness under
-   `paper/data/`.
-4. If possible, repeat the primary result on a second Apple Silicon memory tier.
+3. If possible, repeat the primary result on a second Apple Silicon memory tier.
 
-The paper already states these evidence limits. Items 1--3 offer the largest
+The paper already states these evidence limits. Items 1--2 offer the largest
 acceptance gain without expanding the system scope.

@@ -84,6 +84,14 @@ quantizing only routed experts to Q4 reached 4.49 token/s with 7.93GB peak,
 comparison: Q4 changes expert weights and therefore represents a deployment
 tradeoff.
 
+A controlled Q4 cache sweep used five budgets, three fresh processes per point,
+rotating order, 45-second cooldowns, and a 3.2GB headroom reserve. Increasing
+resident expert slots from 55 to 275 raised peak MLX memory from 5.33GB to
+6.42GB and reduced 64-token misses from 6,240 to 4,283 (31.4%). Median
+throughput rose from 3.02 to 3.16 token/s (4.5%), but run ranges overlapped, so
+the evidence supports a robust miss-memory tradeoff and only a modest
+throughput trend.
+
 For the projection-aware experiment, we fixed simulated available pressure and
 interleaved process order Q4, mixed, mixed, Q4. Both configurations received
 the same expert-cache byte budget. Over 128 generated tokens, uniform Q4 used

@@ -49,6 +49,13 @@ performance guarantees.
 | FreeToken BF16-dense/Q4-experts | 4.49 tok/s | 7.93GB |
 | Native resident MLX, full Q4 | selected automatically when safe | about 8.8GB |
 
+In a controlled Q4-expert cache sweep (64 tokens, three fresh processes per
+point, rotating order, and 45-second cooldowns), increasing the cache from 55
+to 275 experts raised measured peak MLX memory from 5.33GB to 6.42GB, reduced
+cache misses by 31.4%, and raised median throughput from 3.02 to 3.16 tok/s.
+Run ranges overlapped, so this is evidence for a reliable miss-memory tradeoff
+and only a modest throughput trend, not a large or statistically conclusive gain.
+
 The main value is not a claim that offload always beats native MLX. It is a
 Pareto improvement: retain native speed when residency is safe, and keep models
 usable through bounded FreeToken offload when native MLX would fail.
@@ -132,6 +139,9 @@ a 64-token pair took 34.45 versus 33.95 seconds. Pass `--no-async-overlap` or
 ```bash
 .venv/bin/ft generate --backend mlx --model Qwen/Qwen1.5-MoE-A2.7B --prompt Hello --raw-prompt --max-tokens 32 --profile performance --quiet-cache
 ```
+
+For controlled Pareto measurements, `--expert-cache-budget-gb` caps only the
+expert cache and is still clamped by FreeToken's live safe-memory budget.
 
 The BF16 performance profile now uses otherwise-idle safe budget for a larger
 expert cache. With the same fixed 10GB MLX limit and 3.2GB system headroom, it
