@@ -10,8 +10,8 @@
   remain visible.
 - References and appendices: excluded from the strict four-page content limit.
 - Format: official NeurIPS 2026 LaTeX style.
-- Review identity: submissions do not have to be anonymized; this draft uses
-  the `sglblindworkshop` template option.
+- Review identity: submissions do not have to be anonymized; this draft keeps
+  the official `sglblindworkshop` layout while removing author metadata.
 - Deadline: August 29, 2026, midnight Anywhere on Earth.
 - Proceedings: no formal proceedings; accepted papers may be linked by the
   workshop and can later be submitted elsewhere.
