@@ -10,8 +10,12 @@ from mlx_lm.models.activations import swiglu
 from freetoken.mlx_backend import (
     _LayerExpertSource,
     _ShardPool,
+    _expert_quantization,
+    _expert_storage_bytes,
+    _linear,
     _make_cached_switch,
     _make_materializer,
+    _validate_draft_tokenizer,
 )
 from freetoken.expert_banks import ExpertBanks
 from freetoken.mlx_cache import MLXOffloadMoeCache
@@ -35,6 +39,80 @@ class MLXExpertComputeTest(unittest.TestCase):
         )
         self.assertEqual(actual.shape, (1, 1, 2, 2))
         np.testing.assert_allclose(np.array(actual), np.array(expected), rtol=1e-5)
+
+    def test_affine_quantized_projection_uses_packed_weight(self):
+        mx.random.seed(7)
+        weight = mx.random.normal((4, 32)).astype(mx.bfloat16)
+        packed, scales, biases = mx.quantize(weight, group_size=32, bits=4)
+        x = mx.random.normal((2, 32)).astype(mx.bfloat16)
+        projection = {
+            "weight": packed,
+            "scales": scales,
+            "biases": biases,
+            "mode": "affine",
+            "group_size": 32,
+            "bits": 4,
+        }
+        actual = _linear(mx, x, projection)
+        expected = mx.quantized_matmul(
+            x, packed, scales, biases, transpose=True,
+            group_size=32, bits=4, mode="affine",
+        )
+        np.testing.assert_array_equal(
+            np.array(actual.astype(mx.float32)),
+            np.array(expected.astype(mx.float32)),
+        )
+
+class ExpertQuantizationTest(unittest.TestCase):
+    def test_global_or_expert_specific_config(self):
+        global_config = {"quantization": {"group_size": 64, "bits": 4}}
+        self.assertEqual(_expert_quantization(global_config), {
+            "mode": "affine", "group_size": 64, "bits": 4,
+        })
+        specific = {
+            "quantization": {"group_size": 64, "bits": 4},
+            "freetoken_expert_quantization": {
+                "mode": "affine", "group_size": 32, "bits": 8,
+            },
+        }
+        self.assertEqual(_expert_quantization(specific)["bits"], 8)
+        self.assertIsNone(_expert_quantization({}))
+
+    def test_rejects_unsupported_packing(self):
+        with self.assertRaisesRegex(ValueError, "supports affine"):
+            _expert_quantization({
+                "quantization": {"mode": "mxfp4", "group_size": 64, "bits": 4}
+            })
+
+    def test_storage_budget_includes_affine_metadata(self):
+        self.assertEqual(_expert_storage_bytes(32, 64, None), 12_288)
+        self.assertEqual(_expert_storage_bytes(
+            32, 64, {"mode": "affine", "group_size": 64, "bits": 4},
+        ), 3_456)
+
+
+class DraftTokenizerTest(unittest.TestCase):
+    class Tokenizer:
+        bos_token_id = None
+        eos_token_id = 2
+        pad_token_id = None
+
+        def __init__(self, vocab):
+            self.vocab = vocab
+
+        def get_vocab(self):
+            return self.vocab
+
+    def test_matching_token_ids_are_accepted(self):
+        _validate_draft_tokenizer(
+            self.Tokenizer({"hello": 1}), self.Tokenizer({"hello": 1})
+        )
+
+    def test_mismatched_vocabulary_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "vocabulary"):
+            _validate_draft_tokenizer(
+                self.Tokenizer({"hello": 1}), self.Tokenizer({"hello": 2})
+            )
 
 
 class ShardPoolTest(unittest.TestCase):
@@ -78,15 +156,16 @@ class ShardPoolTest(unittest.TestCase):
                 cls.eval_calls += 1
 
         refs = (
-            {"weight": ("shard", "up")},
+            {"weight": ("shard", "up"), "bits": 4},
             {"weight": ("shard", "gate")},
             {"weight": ("shard", "down")},
         )
         source = _LayerExpertSource((refs,))
         pool = _ShardPool(FakeMX, capacity=0)
 
-        _make_materializer(FakeMX, pool, eager=False)(source, 0)
+        expert = _make_materializer(FakeMX, pool, eager=False)(source, 0)
         self.assertEqual(FakeMX.eval_calls, 0)
+        self.assertEqual(expert[0]["bits"], 4)
         _make_materializer(FakeMX, pool, eager=True)(source, 0)
         self.assertEqual(FakeMX.eval_calls, 1)
 

@@ -96,6 +96,36 @@ Python graph construction, explicit evaluations, and router synchronization.
 `route_sync_ms` includes the dependent MLX graph completed before expert IDs
 can be read on the CPU; it is not merely the cost of converting four indices.
 
+MLX affine-quantized checkpoints are also served through the same FreeToken
+expert bank and cache. Packed weights, scales, and biases are loaded only for
+selected experts; the JSON report identifies the format in
+`expert_quantization`. On the same M4 16GB, the 4-bit checkpoint below generated
+32 tokens at 4.35 tok/s (7.35 seconds), versus 1.88 tok/s for BF16. Its 5.71GB
+peak included 1,286 real cache misses and 439 evictions:
+
+```bash
+.venv/bin/ft generate --backend mlx --model mlx-community/Qwen1.5-MoE-A2.7B-4bit --prompt Hello --raw-prompt --max-tokens 32 --profile performance --quiet-cache
+```
+
+Speculative decoding is opt-in because it trades memory for speed and depends
+on target/draft agreement. FreeToken checks that both tokenizers have identical
+token IDs before generation. With the matching Qwen1.5 0.5B draft and the
+default two-token proposal, 64-token interleaved A/B runs on the test M4
+improved from a 12.77-second baseline to 11.45 seconds (about 11.5%); 57.8% of
+output tokens came from the draft. Peak MLX memory rose from 5.71GB to 6.31GB.
+Short 8-token generation was slower, so do not enable this for very short
+replies:
+
+```bash
+.venv/bin/ft generate --backend mlx --model mlx-community/Qwen1.5-MoE-A2.7B-4bit --draft-model mlx-community/Qwen1.5-0.5B-4bit --num-draft-tokens 2 --prompt Hello --raw-prompt --max-tokens 64 --profile performance --quiet-cache
+```
+
+A grouped quantized-expert experiment was rejected rather than shipped as a
+claimed optimization: dynamically stacking the four cached packed rows for
+MLX `gather_qmm` increased the 32-token median from 7.08 to 7.92 seconds. A
+future custom packed layout would need cache slots that are already contiguous;
+rewriting a Metal kernel is not justified by the current evidence.
+
 ## Citation
 
 If you use FreeToken for your research, please cite our [paper](https://arxiv.org/abs/2608.16157):

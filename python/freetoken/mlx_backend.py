@@ -82,7 +82,11 @@ def _make_materializer(mx, shard_pool: _ShardPool, eager: bool = True):
         local_loaded = {}
         for projection in refs:
             fields = {}
-            for field, (path, key) in projection.items():
+            for field, reference in projection.items():
+                if not isinstance(reference, tuple):
+                    fields[field] = reference
+                    continue
+                path, key = reference
                 if shard_pool.capacity == 0:
                     if path not in local_loaded:
                         local_loaded[path] = mx.load(path)
@@ -97,6 +101,68 @@ def _make_materializer(mx, shard_pool: _ShardPool, eager: bool = True):
         return expert
 
     return materialize
+
+
+def _expert_quantization(config: dict[str, Any]) -> dict[str, Any] | None:
+    quantization = config.get("freetoken_expert_quantization")
+    if quantization is None:
+        quantization = config.get("quantization")
+    if quantization is None:
+        return None
+    mode = str(quantization.get("mode", "affine"))
+    bits = int(quantization.get("bits", 0))
+    group_size = int(quantization.get("group_size", 0))
+    if mode != "affine" or bits not in {2, 3, 4, 5, 6, 8} or \
+            group_size not in {32, 64, 128}:
+        raise ValueError(
+            "MLX expert cache supports affine 2/3/4/5/6/8-bit weights "
+            "with group_size 32, 64, or 128"
+        )
+    return {"mode": mode, "bits": bits, "group_size": group_size}
+
+
+def _expert_storage_bytes(
+    hidden_size: int, intermediate_size: int,
+    quantization: dict[str, Any] | None,
+) -> int:
+    logical_elements = 3 * hidden_size * intermediate_size
+    if quantization is None:
+        return logical_elements * 2
+    # Packed weights plus one BF16 scale and bias per affine group.
+    return int(logical_elements * (
+        quantization["bits"] / 8 + 4 / quantization["group_size"]
+    ))
+
+
+def _validate_draft_tokenizer(tokenizer, draft_tokenizer) -> None:
+    """Reject draft models whose token IDs cannot be compared to the target."""
+    target_vocab = tokenizer.get_vocab()
+    draft_vocab = draft_tokenizer.get_vocab()
+    if target_vocab != draft_vocab:
+        raise ValueError("draft model tokenizer vocabulary does not match the target")
+    for name in ("bos_token_id", "eos_token_id", "pad_token_id"):
+        if getattr(tokenizer, name, None) != getattr(draft_tokenizer, name, None):
+            raise ValueError(f"draft model tokenizer {name} does not match the target")
+
+
+def _load_draft_model(path: str, tokenizer):
+    from mlx_lm.utils import load
+
+    try:
+        draft_model, draft_tokenizer = load(path)
+    except ValueError as exc:
+        # Some older mlx-community Qwen1.5 conversions contain a separate,
+        # quantized lm_head even though config.json still says it is tied. MLX
+        # correctly rejects the orphan scale/bias arrays. Instantiate the head
+        # declared by the checkpoint instead of ignoring those parameters.
+        message = str(exc)
+        if "lm_head.biases" not in message or "lm_head.scales" not in message:
+            raise
+        draft_model, draft_tokenizer = load(
+            path, model_config={"tie_word_embeddings": False}
+        )
+    _validate_draft_tokenizer(tokenizer, draft_tokenizer)
+    return draft_model
 
 
 def _linear(mx, x, projection: dict[str, Any]):
@@ -292,7 +358,7 @@ def _make_cached_switch(
                 if used > int(memory_limit * 0.85):
                     # Preserve at least one decode top-k working set. Shrinking is
                     # monotonic for this run so repeated pressure cannot thrash.
-                    cache.resize(max(4, cache.cache_size // 2))
+                    cache.resize(max(1, cache.cache_size // 2))
                     mx.clear_cache()
             return output
 
@@ -371,6 +437,12 @@ def load_model_with_freetoken_cache(
             f"got {config.get('model_type')!r}"
         )
     model = Model(ModelArgs.from_dict(config))
+    expert_quantization = _expert_quantization(config)
+    global_quantization = config.get("quantization")
+    dense_quantization = (
+        _expert_quantization({"quantization": global_quantization})
+        if global_quantization is not None else None
+    )
     num_experts = int(config.get("num_experts", config.get("num_local_experts", 0)))
     num_layers = int(config["num_hidden_layers"])
 
@@ -396,6 +468,17 @@ def load_model_with_freetoken_cache(
             rows[layer_id][expert_id].setdefault(projection, {})[field] = (
                 weight_file, name
             )
+    if global_quantization is not None:
+        # MLX checkpoints can leave selected modules (notably embeddings)
+        # unquantized. Mirror mlx-lm's key-driven predicate instead of applying
+        # the global config indiscriminately.
+        nn.quantize(
+            model,
+            group_size=dense_quantization["group_size"],
+            bits=dense_quantization["bits"],
+            mode=dense_quantization["mode"],
+            class_predicate=lambda path, module: f"{path}.scales" in dense_weights,
+        )
 
     sources = []
     for layer_id, layer_rows in enumerate(rows):
@@ -406,13 +489,41 @@ def load_model_with_freetoken_cache(
                 raise ValueError(
                     f"expert bank missing layer={layer_id} expert={expert_id}: {sorted(missing)}"
                 )
-            packed_rows.append((row["up_proj"], row["gate_proj"], row["down_proj"]))
+            projections = []
+            for name in ("up_proj", "gate_proj", "down_proj"):
+                projection = dict(row[name])
+                is_quantized = "scales" in projection or "biases" in projection
+                if is_quantized != (expert_quantization is not None):
+                    raise ValueError(
+                        f"inconsistent MLX expert quantization at layer={layer_id} "
+                        f"expert={expert_id} projection={name}"
+                    )
+                if is_quantized:
+                    if not {"weight", "scales", "biases"} <= projection.keys():
+                        raise ValueError(
+                            f"quantized expert projection is incomplete: layer={layer_id} "
+                            f"expert={expert_id} projection={name}"
+                        )
+                    projection.update(expert_quantization)
+                projections.append(projection)
+            packed_rows.append(tuple(projections))
         sources.append(_LayerExpertSource(tuple(packed_rows)))
 
-    banks = ExpertBanks("bf16", {"experts": tuple(sources)})
+    bank_format = (
+        f"mlx_affine{expert_quantization['bits']}"
+        if expert_quantization is not None else "bf16"
+    )
+    banks = ExpertBanks(bank_format, {"experts": tuple(sources)})
     log = (lambda message: print(message, file=sys.stderr, flush=True)) if verbose else None
-    expert_bytes = 6 * int(config["hidden_size"]) * int(config["moe_intermediate_size"])
-    safe_slots = max(4, int(memory_limit * 0.20) // expert_bytes)
+    expert_bytes = _expert_storage_bytes(
+        int(config["hidden_size"]), int(config["moe_intermediate_size"]),
+        expert_quantization,
+    )
+    cache_fraction = 0.40 if expert_quantization is not None else 0.20
+    safe_slots = min(
+        num_layers * num_experts,
+        max(1, int(memory_limit * cache_fraction) // expert_bytes),
+    )
     if profile == "performance":
         cache_size = safe_slots
         eval_interval = 8
@@ -433,11 +544,13 @@ def load_model_with_freetoken_cache(
         _make_materializer(mx, shard_pool, eager=profile != "performance"),
         log=log,
     )
+    if grouped_gemv and expert_quantization is not None and log is not None:
+        log("expert_compute event=fallback backend=quantized_matmul reason=packed_weights")
     grouped_expert = (
         _make_grouped_gemv(
             mx, swiglu, int(config["hidden_size"]),
             int(config["moe_intermediate_size"]),
-        ) if grouped_gemv else None
+        ) if grouped_gemv and expert_quantization is None else None
     )
     for layer_id, layer in enumerate(model.layers):
         if getattr(getattr(layer, "mlp", None), "switch_mlp", None) is None:
@@ -458,7 +571,15 @@ def load_model_with_freetoken_cache(
     model.eval()
     mx.eval(model.parameters())
     tokenizer = load_tokenizer(model_path, eos_token_ids=config.get("eos_token_id"))
-    return mx, stream_generate, model, tokenizer, cache, memory_limit, shard_pool
+    backend_info = {
+        "grouped_gemv": grouped_expert is not None,
+        "expert_quantization": expert_quantization,
+        "expert_bytes": expert_bytes,
+    }
+    return (
+        mx, stream_generate, model, tokenizer, cache, memory_limit, shard_pool,
+        backend_info,
+    )
 
 
 def run(args: argparse.Namespace) -> int:
@@ -475,7 +596,7 @@ def run(args: argparse.Namespace) -> int:
         else args.profile == "performance"
     )
     (mx, stream_generate, model, tokenizer, cache,
-     memory_limit, shard_pool) = load_model_with_freetoken_cache(
+     memory_limit, shard_pool, backend_info) = load_model_with_freetoken_cache(
         args.model,
         args.moe_cache_size,
         verbose=not args.quiet_cache,
@@ -488,6 +609,9 @@ def run(args: argparse.Namespace) -> int:
         grouped_gemv=grouped_gemv,
         async_overlap=async_overlap,
     )
+    draft_model = None
+    if args.draft_model is not None:
+        draft_model = _load_draft_model(args.draft_model, tokenizer)
     prompt = args.prompt
     if not args.raw_prompt and getattr(tokenizer, "chat_template", None):
         prompt = tokenizer.apply_chat_template(
@@ -497,17 +621,36 @@ def run(args: argparse.Namespace) -> int:
         )
     started = time.perf_counter()
     generated = 0
-    for response in stream_generate(model, tokenizer, prompt, max_tokens=args.max_tokens):
+    accepted_draft_tokens = 0
+    generation_options = (
+        {"draft_model": draft_model, "num_draft_tokens": args.num_draft_tokens}
+        if draft_model is not None else {}
+    )
+    for response in stream_generate(
+        model, tokenizer, prompt, max_tokens=args.max_tokens,
+        **generation_options,
+    ):
         print(response.text, end="", flush=True)
         generated = response.generation_tokens
+        accepted_draft_tokens += int(response.from_draft)
     mx.synchronize()
     print()
     report = {
         "backend": "mlx",
         "model_type": SUPPORTED_MODEL_TYPE,
         "profile": args.profile,
-        "grouped_gemv": grouped_gemv,
+        "grouped_gemv": backend_info["grouped_gemv"],
         "async_overlap": async_overlap,
+        "expert_quantization": backend_info["expert_quantization"],
+        "speculative": {
+            "enabled": draft_model is not None,
+            "draft_model": args.draft_model,
+            "num_draft_tokens": args.num_draft_tokens if draft_model is not None else 0,
+            "accepted_tokens": accepted_draft_tokens,
+            "draft_output_fraction": (
+                accepted_draft_tokens / generated if generated else 0.0
+            ),
+        },
         "generated_tokens": generated,
         "elapsed_seconds": time.perf_counter() - started,
         "expert_cache": cache.stats(),
@@ -577,6 +720,14 @@ def build_parser() -> argparse.ArgumentParser:
         "--raw-prompt", action="store_true",
         help="do not apply the tokenizer chat template (lowest-memory smoke test)",
     )
+    parser.add_argument(
+        "--draft-model",
+        help="compatible small MLX model used for speculative decoding",
+    )
+    parser.add_argument(
+        "--num-draft-tokens", type=int, default=2,
+        help="speculative tokens proposed per target verification step (default: 2)",
+    )
     return parser
 
 
@@ -586,6 +737,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         raise ValueError("--max-tokens must be at least 1")
     if args.moe_cache_size < 1:
         raise ValueError("--moe-cache-size must be at least 1")
+    if args.num_draft_tokens < 1:
+        raise ValueError("--num-draft-tokens must be at least 1")
     try:
         return run(args)
     except RuntimeError as exc:
@@ -595,7 +748,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(
             "FreeToken MLX stopped before exhausting system memory. "
             "Retry with a shorter/raw prompt, a smaller --moe-cache-size, or a lower "
-            "--memory-limit-gb.\n"
+            "--memory-limit-gb; if enabled, omit --draft-model to release its memory.\n"
             f"MLX error: {message}",
             file=sys.stderr,
         )

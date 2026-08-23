@@ -31,6 +31,8 @@ class MLXCliTest(unittest.TestCase):
         self.assertFalse(args.detailed_timing)
         self.assertIsNone(args.grouped_gemv)
         self.assertIsNone(args.async_overlap)
+        self.assertIsNone(args.draft_model)
+        self.assertEqual(args.num_draft_tokens, 2)
 
     def test_performance_profile_is_available(self):
         args = build_parser().parse_args([
