@@ -84,6 +84,12 @@ the stable profile, with identical output and a 5.83GB MLX peak:
 .venv/bin/ft generate --backend mlx --model Qwen/Qwen1.5-MoE-A2.7B --prompt Hello --raw-prompt --max-tokens 32 --profile performance --quiet-cache
 ```
 
+To profile the real offload path without adding synchronization points, append
+`--detailed-timing`. The JSON report separates shard opens, cache admission,
+Python graph construction, explicit evaluations, and router synchronization.
+`route_sync_ms` includes the dependent MLX graph completed before expert IDs
+can be read on the CPU; it is not merely the cost of converting four indices.
+
 ## Citation
 
 If you use FreeToken for your research, please cite our [paper](https://arxiv.org/abs/2608.16157):

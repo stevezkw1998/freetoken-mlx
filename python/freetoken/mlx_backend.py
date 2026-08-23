@@ -45,17 +45,21 @@ class _LayerExpertSource:
 class _ShardPool:
     """Small LRU of parsed safetensors mappings without resident expert rows."""
 
-    def __init__(self, mx, capacity: int):
+    def __init__(self, mx, capacity: int, timing: dict[str, int] | None = None):
         self.mx = mx
         self.capacity = capacity
         self._mappings = OrderedDict()
         self.opens = 0
         self.hits = 0
+        self.timing = timing
 
     def take(self, path: str, key: str):
         mapping = self._mappings.pop(path, None)
         if mapping is None or key not in mapping:
+            started = time.perf_counter_ns()
             mapping = self.mx.load(path)
+            if self.timing is not None:
+                self.timing["shard_open_ns"] += time.perf_counter_ns() - started
             self.opens += 1
         else:
             self.hits += 1
@@ -118,6 +122,7 @@ def _make_cached_switch(
     mx, nn, swiglu, cache: MLXOffloadMoeCache, layer_id: int, memory_limit: int,
     eval_interval: int = 1,
     lazy_materialize: bool = False,
+    timing: dict[str, int] | None = None,
 ):
     class FreeTokenMLXSwitchGLU(nn.Module):
         def __init__(self):
@@ -127,11 +132,18 @@ def _make_cached_switch(
         def __call__(self, x, indices):
             # Routing tensors are tiny (batch=1, top-k); this is the explicit
             # synchronization point before FreeToken admits selected experts.
+            started = time.perf_counter_ns()
             routed = [int(v) for v in indices.reshape(-1).tolist()]
+            if timing is not None:
+                timing["route_sync_ns"] += time.perf_counter_ns() - started
+                timing["layers"] += 1
             expert_ids = list(dict.fromkeys(routed))
             output = None
             for expert_id in expert_ids:
+                started = time.perf_counter_ns()
                 up, gate, down = cache.ensure_expert(self._layer_id, expert_id)
+                if timing is not None:
+                    timing["ensure_ns"] += time.perf_counter_ns() - started
                 if lazy_materialize and x.shape[-2] > 1:
                     # Long prefill can route many experts per layer. Keep its
                     # weight lifetime eager; delayed materialization is bounded
@@ -141,11 +153,14 @@ def _make_cached_switch(
                         for value in projection.values()
                         if isinstance(value, mx.array)
                     ))
+                started = time.perf_counter_ns()
                 expert_y = swiglu(_linear(mx, x, gate), _linear(mx, x, up))
                 expert_y = _linear(mx, expert_y, down)
                 mask = (indices == expert_id)[..., None]
                 routed_y = mx.where(mask, expert_y[..., None, :], 0)
                 output = routed_y if output is None else output + routed_y
+                if timing is not None:
+                    timing["graph_build_ns"] += time.perf_counter_ns() - started
             if output is None:
                 raise RuntimeError("Qwen router selected no experts")
             # Bound the lazy graph to one MoE layer. Without this synchronization,
@@ -153,7 +168,10 @@ def _make_cached_switch(
             # until logits are evaluated and a 16 GiB machine eventually OOMs.
             if (self._layer_id + 1) % eval_interval == 0 or \
                     self._layer_id + 1 == cache.num_layers:
+                started = time.perf_counter_ns()
                 mx.eval(output)
+                if timing is not None:
+                    timing["explicit_eval_ns"] += time.perf_counter_ns() - started
                 used = mx.get_active_memory() + mx.get_cache_memory()
                 if used > int(memory_limit * 0.85):
                     # Preserve at least one decode top-k working set. Shrinking is
@@ -175,6 +193,7 @@ def load_model_with_freetoken_cache(
     shard_cache_size: int = 1,
     eval_interval: int = 1,
     profile: str = "stable",
+    detailed_timing: bool = False,
 ):
     (mx, nn, stream_generate, swiglu, load_tokenizer, load_config,
      Model, ModelArgs) = _mlx_imports()
@@ -257,7 +276,11 @@ def load_model_with_freetoken_cache(
                 f"reason=memory_budget"
             )
         cache_size = safe_slots
-    shard_pool = _ShardPool(mx, shard_cache_size)
+    timing = ({name: 0 for name in (
+        "shard_open_ns", "route_sync_ns", "ensure_ns", "graph_build_ns",
+        "explicit_eval_ns", "layers",
+    )} if detailed_timing else None)
+    shard_pool = _ShardPool(mx, shard_cache_size, timing)
     cache = MLXOffloadMoeCache(
         banks, num_experts, cache_size,
         _make_materializer(mx, shard_pool, eager=profile != "performance"),
@@ -271,6 +294,7 @@ def load_model_with_freetoken_cache(
         layer.mlp.switch_mlp = _make_cached_switch(
             mx, nn, swiglu, cache, layer_id, memory_limit, eval_interval,
             lazy_materialize=profile == "performance",
+            timing=timing,
         )
     model.load_weights(list(dense_weights.items()), strict=False)
     model.eval()
@@ -292,6 +316,7 @@ def run(args: argparse.Namespace) -> int:
         shard_cache_size=args.shard_cache_size,
         eval_interval=args.eval_interval,
         profile=args.profile,
+        detailed_timing=args.detailed_timing,
     )
     prompt = args.prompt
     if not args.raw_prompt and getattr(tokenizer, "chat_template", None):
@@ -323,6 +348,11 @@ def run(args: argparse.Namespace) -> int:
         "shard_cache": {"capacity": shard_pool.capacity, "hits": shard_pool.hits,
                         "opens": shard_pool.opens},
     }
+    if shard_pool.timing is not None:
+        report["timing"] = {
+            key.removesuffix("_ns") + "_ms": round(value / 1_000_000, 3)
+            for key, value in shard_pool.timing.items() if key.endswith("_ns")
+        } | {"layers": shard_pool.timing["layers"]}
     print(json.dumps(report, sort_keys=True))
     return 0
 
@@ -356,6 +386,10 @@ def build_parser() -> argparse.ArgumentParser:
         help="experimental number of MoE layers per MLX graph evaluation",
     )
     parser.add_argument("--quiet-cache", action="store_true")
+    parser.add_argument(
+        "--detailed-timing", action="store_true",
+        help="report lightweight MLX expert-path timings without adding synchronization",
+    )
     parser.add_argument(
         "--raw-prompt", action="store_true",
         help="do not apply the tokenizer chat template (lowest-memory smoke test)",

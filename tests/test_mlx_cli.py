@@ -28,6 +28,7 @@ class MLXCliTest(unittest.TestCase):
         self.assertEqual(args.profile, "stable")
         self.assertEqual(args.shard_cache_size, 1)
         self.assertEqual(args.eval_interval, 1)
+        self.assertFalse(args.detailed_timing)
 
     def test_performance_profile_is_available(self):
         args = build_parser().parse_args([
