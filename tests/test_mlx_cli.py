@@ -20,6 +20,15 @@ class MLXCliTest(unittest.TestCase):
         self.assertIn("--backend {mlx}", proc.stdout)
         self.assertNotIn("torch", sys.modules)
 
+    def test_root_help_lists_expert_quantizer_without_importing_torch(self):
+        proc = subprocess.run(
+            [sys.executable, "-m", "freetoken.cli", "--help"],
+            check=False, capture_output=True, text=True,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertIn("mlx-quantize-experts", proc.stdout)
+        self.assertNotIn("torch", sys.modules)
+
     def test_stable_memory_defaults(self):
         args = build_parser().parse_args(["--backend", "mlx", "--model", "model"])
         self.assertEqual(args.moe_cache_size, 4)

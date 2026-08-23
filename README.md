@@ -126,6 +126,32 @@ MLX `gather_qmm` increased the 32-token median from 7.08 to 7.92 seconds. A
 future custom packed layout would need cache slots that are already contiguous;
 rewriting a Metal kernel is not justified by the current evidence.
 
+#### BF16 dense + quantized routed experts
+
+FreeToken can preserve the dense, attention, router, and shared-expert BF16
+weights while quantizing only the routed expert bank. This mixed checkpoint is
+specific to the FreeToken bank contract (`freetoken_expert_quantization` in
+`config.json`) and is created shard-by-shard, so the original 28.6GB checkpoint
+never has to be resident as one MLX model during conversion. The full conversion
+used a measured 5.03GB MLX peak on the test machine:
+
+```bash
+.venv/bin/ft mlx-quantize-experts --model Qwen/Qwen1.5-MoE-A2.7B --output ./Qwen1.5-MoE-A2.7B-BF16-Q4Experts --bits 4 --group-size 64
+.venv/bin/ft generate --backend mlx --model ./Qwen1.5-MoE-A2.7B-BF16-Q4Experts --prompt Hello --raw-prompt --max-tokens 32 --profile performance --quiet-cache
+```
+
+On the M4 16GB test machine, stock mlx-lm loaded the BF16 checkpoint with a
+reported 28.63GB peak but failed with a Metal out-of-memory error before its
+first generated token. FreeToken's unquantized BF16 offload path generated at
+1.88 tok/s. The mixed BF16-dense/Q4-expert checkpoint generated 32 tokens at
+4.49 tok/s (three-process median) with a 7.93GB peak: about 2.39x the FreeToken
+BF16 throughput, while stock mlx-lm could not complete the same BF16-model
+request. Expert quantization changes model numerics, so deployments must
+evaluate quality on their own workload; 4-bit is the recommended default. A
+2-bit experiment reached 6.18 tok/s but visibly damaged the single-prompt sample
+output and is not recommended. These smoke tests are not a systematic quality
+evaluation.
+
 ## Citation
 
 If you use FreeToken for your research, please cite our [paper](https://arxiv.org/abs/2608.16157):

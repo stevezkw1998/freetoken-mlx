@@ -11,6 +11,7 @@ def _print_help(file: TextIO) -> None:
 
 Commands:
   generate    Generate locally (minimal MLX backend on Apple Silicon)
+  mlx-quantize-experts  Quantize only routed MLX experts; keep dense weights intact
   serve       Start the FreeToken API server
   shell       Chat with a FreeToken server in the terminal
   ctl         Query and manage a running FreeToken server
@@ -37,6 +38,12 @@ def _run_generate(argv: list[str]) -> int:
     from freetoken.mlx_backend import main
 
     return main(argv)
+
+
+def _run_mlx_quantize_experts(argv: list[str]) -> int:
+    from freetoken.mlx_quantize_experts import main
+
+    return main(argv, prog="ft mlx-quantize-experts")
 
 
 def _run_shell(argv: list[str]) -> int:
@@ -100,6 +107,7 @@ def _run_bench(argv: list[str]) -> int:
 
 COMMANDS = {
     "generate": "_run_generate",
+    "mlx-quantize-experts": "_run_mlx_quantize_experts",
     "serve": "_run_serve",
     "shell": "_run_shell",
     "ctl": "_run_ctl",
