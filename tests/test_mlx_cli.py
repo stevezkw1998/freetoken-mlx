@@ -3,6 +3,11 @@ from __future__ import annotations
 import subprocess
 import sys
 import unittest
+from contextlib import redirect_stderr
+from io import StringIO
+from unittest.mock import patch
+
+from freetoken.mlx_backend import build_parser, main
 
 
 class MLXCliTest(unittest.TestCase):
@@ -14,6 +19,22 @@ class MLXCliTest(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertIn("--backend {mlx}", proc.stdout)
         self.assertNotIn("torch", sys.modules)
+
+    def test_stable_memory_defaults(self):
+        args = build_parser().parse_args(["--backend", "mlx", "--model", "model"])
+        self.assertEqual(args.moe_cache_size, 4)
+        self.assertEqual(args.allocator_cache_mb, 256)
+        self.assertIsNone(args.memory_limit_gb)
+
+    def test_metal_oom_is_reported_without_traceback(self):
+        stderr = StringIO()
+        with patch("freetoken.mlx_backend.run", side_effect=RuntimeError(
+            "[METAL] Insufficient Memory"
+        )), redirect_stderr(stderr):
+            result = main(["--backend", "mlx", "--model", "model"])
+        self.assertEqual(result, 1)
+        self.assertIn("stopped before exhausting system memory", stderr.getvalue())
+        self.assertIn("--moe-cache-size", stderr.getvalue())
 
 
 if __name__ == "__main__":

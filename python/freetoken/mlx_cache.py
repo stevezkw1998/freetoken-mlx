@@ -63,6 +63,16 @@ class MLXOffloadMoeCache:
         if self._log is not None:
             self._log(f"expert_cache event={event} layer={key[0]} expert={key[1]}")
 
+    def resize(self, cache_size: int) -> None:
+        """Shrink the resident set immediately; growth only changes admission capacity."""
+        if cache_size < 1:
+            raise ValueError("MLX expert cache size must be at least 1")
+        while len(self._slots) > cache_size:
+            evicted, _ = self._slots.popitem(last=False)
+            self.evictions += 1
+            self._emit("evict", evicted)
+        self.cache_size = cache_size
+
     def stats(self) -> dict[str, int]:
         return {"hits": self.hits, "misses": self.misses, "loads": self.loads,
                 "evictions": self.evictions, "resident": len(self._slots),

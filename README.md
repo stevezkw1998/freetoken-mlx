@@ -70,6 +70,9 @@ uv venv --python 3.12 --seed && uv pip install -e '.[mlx]' && .venv/bin/ft gener
 
 This path does not build or import the CUDA extensions on macOS. A small cache
 such as 4 is recommended on 16 GiB Macs and makes eviction easy to observe.
+By default FreeToken caps MLX at 90% of Metal's recommended working set and
+limits the allocator's free-buffer cache to 256 MiB, leaving macOS and other
+applications headroom. Use `--memory-limit-gb` to lower the cap further.
 
 ## Citation
 

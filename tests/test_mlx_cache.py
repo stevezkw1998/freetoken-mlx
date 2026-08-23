@@ -48,6 +48,17 @@ class MLXOffloadMoeCacheTest(unittest.TestCase):
         with self.assertRaises(IndexError):
             cache.ensure_expert(0, 2)
 
+    def test_resize_evicts_lru(self):
+        cache = MLXOffloadMoeCache(
+            ExpertBanks("bf16", {"experts": (object(),)}), 3, 3, lambda s, e: e
+        )
+        for expert in range(3):
+            cache.ensure_expert(0, expert)
+        cache.resize(1)
+        self.assertEqual(cache.stats()["resident"], 1)
+        self.assertEqual(cache.stats()["capacity"], 1)
+        self.assertEqual(cache.stats()["evictions"], 2)
+
 
 if __name__ == "__main__":
     unittest.main()
