@@ -18,9 +18,11 @@ from freetoken.mlx_backend import (
     _expert_quantization,
     _expert_cache_fraction,
     _expert_storage_bytes,
+    _expected_projection_shapes,
     _linear,
     _make_cached_switch,
     _make_materializer,
+    _projection_quantization,
     _resolve_cache_policy,
     _resolve_shard_cache_size,
     _select_residency,
@@ -97,8 +99,32 @@ class ExpertQuantizationTest(unittest.TestCase):
     def test_storage_budget_includes_affine_metadata(self):
         self.assertEqual(_expert_storage_bytes(32, 64, None), 12_288)
         self.assertEqual(_expert_storage_bytes(
-            32, 64, {"mode": "affine", "group_size": 64, "bits": 4},
-        ), 3_456)
+            64, 128, {"mode": "affine", "group_size": 64, "bits": 4},
+        ), 13_824)
+        mixed = _expert_quantization({
+            "freetoken_expert_quantization": {
+                "mode": "affine", "group_size": 64, "bits": 3,
+                "projections": {"down_proj": {"bits": 4}},
+            },
+        })
+        self.assertEqual(_projection_quantization(mixed, "up_proj")["bits"], 3)
+        self.assertEqual(_projection_quantization(mixed, "down_proj")["bits"], 4)
+        self.assertEqual(_expert_storage_bytes(64, 128, mixed), 11_776)
+        self.assertEqual(
+            _expected_projection_shapes(64, 128, "up_proj", mixed),
+            {"weight": (128, 6), "scales": (128, 1), "biases": (128, 1)},
+        )
+        self.assertEqual(
+            _expected_projection_shapes(64, 128, "down_proj", mixed),
+            {"weight": (64, 16), "scales": (64, 2), "biases": (64, 2)},
+        )
+        with self.assertRaisesRegex(ValueError, "projection quantization"):
+            _expert_quantization({
+                "freetoken_expert_quantization": {
+                    "mode": "affine", "group_size": 64, "bits": 3,
+                    "projections": {"down_proj": 4},
+                },
+            })
 
     def test_quantized_shard_cache_keeps_mappings_but_bf16_stays_small(self):
         self.assertEqual(_resolve_shard_cache_size(

@@ -56,6 +56,31 @@ class MLXExpertQuantizerTest(unittest.TestCase):
                 "model-experts-01.safetensors",
             )
 
+            projection_mixed = root / "projection-mixed"
+            mixed_report = quantize_experts(
+                str(source), str(projection_mixed), bits=3, down_bits=4,
+                group_size=32,
+            )
+            mixed_config = json.loads(
+                (projection_mixed / "config.json").read_text()
+            )
+            mixed_weights = mx.load(str(
+                projection_mixed / "model-experts-01.safetensors"
+            ))
+            self.assertEqual(mixed_report["down_bits"], 4)
+            self.assertEqual(mixed_config["freetoken_expert_quantization"], {
+                "mode": "affine", "group_size": 32, "bits": 3,
+                "projections": {"down_proj": {"bits": 4}},
+            })
+            self.assertLess(
+                mixed_weights[
+                    "model.layers.0.mlp.experts.0.up_proj.weight"
+                ].shape[-1],
+                mixed_weights[
+                    "model.layers.0.mlp.experts.0.down_proj.weight"
+                ].shape[-1],
+            )
+
     def test_refuses_to_overwrite_output(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

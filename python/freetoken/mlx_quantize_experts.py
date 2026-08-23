@@ -53,11 +53,14 @@ def quantize_experts(
     output: str,
     *,
     bits: int = 4,
+    down_bits: int | None = None,
     group_size: int = 64,
 ) -> dict[str, int | str]:
     """Keep dense/shared tensors intact and quantize only routed experts."""
     if bits not in {2, 3, 4, 5, 6, 8}:
         raise ValueError("expert bits must be one of 2, 3, 4, 5, 6, or 8")
+    if down_bits is not None and down_bits not in {2, 3, 4, 5, 6, 8}:
+        raise ValueError("down projection bits must be one of 2, 3, 4, 5, 6, or 8")
     if group_size not in {32, 64, 128}:
         raise ValueError("expert group size must be 32, 64, or 128")
     model_path = _resolve_model(source)
@@ -138,8 +141,14 @@ def quantize_experts(
 
             quantized = {}
             for name, value in experts.items():
+                projection = EXPERT_FIELD_RE.match(name).group(3)
+                projection_bits = (
+                    down_bits
+                    if projection == "down_proj" and down_bits is not None
+                    else bits
+                )
                 weight, scales, biases = mx.quantize(
-                    value, group_size=group_size, bits=bits, mode="affine",
+                    value, group_size=group_size, bits=projection_bits, mode="affine",
                 )
                 prefix = name.removesuffix(".weight")
                 quantized[name] = weight
@@ -189,6 +198,10 @@ def quantize_experts(
         config["freetoken_expert_quantization"] = {
             "mode": "affine", "group_size": group_size, "bits": bits,
         }
+        if down_bits is not None and down_bits != bits:
+            config["freetoken_expert_quantization"]["projections"] = {
+                "down_proj": {"bits": down_bits},
+            }
         (temporary / "config.json").write_text(json.dumps(config, indent=2) + "\n")
         index = {
             "metadata": {"total_size": dense_bytes + expert_bytes},
@@ -208,6 +221,7 @@ def quantize_experts(
         "source": str(model_path),
         "output": str(output_path),
         "bits": bits,
+        "down_bits": down_bits if down_bits is not None else bits,
         "group_size": group_size,
         "dense_tensors": dense_tensors,
         "expert_tensors": expert_tensors,
@@ -222,6 +236,7 @@ def build_parser(prog: str = "ft mlx-quantize-experts") -> argparse.ArgumentPars
     parser.add_argument("--model", required=True, help="BF16 Qwen MoE model ID or path")
     parser.add_argument("--output", required=True, help="new mixed checkpoint directory")
     parser.add_argument("--bits", type=int, choices=(2, 3, 4, 5, 6, 8), default=4)
+    parser.add_argument("--down-bits", type=int, choices=(2, 3, 4, 5, 6, 8))
     parser.add_argument("--group-size", type=int, choices=(32, 64, 128), default=64)
     return parser
 
@@ -230,6 +245,7 @@ def main(argv: Sequence[str] | None = None, *, prog: str = "ft mlx-quantize-expe
     args = build_parser(prog).parse_args(argv)
     print(json.dumps(quantize_experts(
         args.model, args.output, bits=args.bits, group_size=args.group_size,
+        down_bits=args.down_bits,
     ), sort_keys=True))
     return 0
 

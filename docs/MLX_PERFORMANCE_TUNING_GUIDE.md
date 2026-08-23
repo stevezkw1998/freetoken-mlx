@@ -93,6 +93,30 @@ With a fixed 600-expert cache, this changed full-Q4 decode from about 3.6 to
 5.0 tok/s and mixed BF16-dense/Q4-expert decode from 3.20 to 4.42 tok/s. Parsed
 shard time fell from about 2.4 seconds to 0.24 seconds.
 
+### Allocate expert precision by projection
+
+Uniform Q4 is still the quality-first default, but the bank format now permits
+a projection override. Using Q3 for `gate_proj` and `up_proj` while retaining
+Q4 for `down_proj` reduced routed-expert storage by about 16.7%. At the same
+fixed safe memory budget, the smaller rows increased cache capacity from 864
+to 1,015 experts. A 128-token interleaved A/B measured:
+
+- uniform Q4: 17.52 seconds mean, 3,489 misses, about 8.02GB peak;
+- Q3-up/gate-Q4-down: 15.77 seconds mean, 2,822 misses, about 8.03GB peak;
+- throughput improvement: about 11.1%.
+
+At a fixed 864 slots over 64 tokens, the projection-mixed layout remained about
+3.4% faster and reduced peak memory by about 0.62GB, separating packed-weight
+cost from the extra-cache benefit. A small 135-token teacher-forced proxy gave
+NLL 2.618 for BF16, 2.707 for uniform Q4, 2.725 for the projection mix, and
+2.865 for uniform Q3. This is evidence for an opt-in tradeoff, not enough to
+replace Q4 by default. Validate quality on the deployment corpus.
+
+The loader verifies projection metadata against packed tensor shapes before it
+sizes the cache. Budgeting uses actual uint32 row packing and affine metadata,
+not a fractional bit estimate, so malformed mixed checkpoints cannot silently
+over-allocate unified memory.
+
 ### Protect hot Q4 experts only after warm-up
 
 An adaptive segmented LRU keeps a small protected segment during short output,

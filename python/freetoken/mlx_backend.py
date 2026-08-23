@@ -114,16 +114,42 @@ def _expert_quantization(config: dict[str, Any]) -> dict[str, Any] | None:
         quantization = config.get("quantization")
     if quantization is None:
         return None
-    mode = str(quantization.get("mode", "affine"))
-    bits = int(quantization.get("bits", 0))
-    group_size = int(quantization.get("group_size", 0))
-    if mode != "affine" or bits not in {2, 3, 4, 5, 6, 8} or \
-            group_size not in {32, 64, 128}:
-        raise ValueError(
-            "MLX expert cache supports affine 2/3/4/5/6/8-bit weights "
-            "with group_size 32, 64, or 128"
-        )
-    return {"mode": mode, "bits": bits, "group_size": group_size}
+
+    def validate(candidate):
+        mode = str(candidate.get("mode", "affine"))
+        bits = int(candidate.get("bits", 0))
+        group_size = int(candidate.get("group_size", 0))
+        if mode != "affine" or bits not in {2, 3, 4, 5, 6, 8} or \
+                group_size not in {32, 64, 128}:
+            raise ValueError(
+                "MLX expert cache supports affine 2/3/4/5/6/8-bit weights "
+                "with group_size 32, 64, or 128"
+            )
+        return {"mode": mode, "bits": bits, "group_size": group_size}
+
+    normalized = validate(quantization)
+    overrides = quantization.get("projections")
+    if overrides is not None:
+        if not isinstance(overrides, dict) or not set(overrides) <= {
+            "up_proj", "gate_proj", "down_proj",
+        }:
+            raise ValueError("invalid expert projection quantization overrides")
+        if not all(isinstance(override, dict) for override in overrides.values()):
+            raise ValueError("invalid expert projection quantization overrides")
+        normalized["projections"] = {
+            name: validate(normalized | override)
+            for name, override in overrides.items()
+        }
+    return normalized
+
+
+def _projection_quantization(
+    quantization: dict[str, Any], projection: str,
+) -> dict[str, Any]:
+    return quantization.get("projections", {}).get(
+        projection,
+        {name: quantization[name] for name in ("mode", "bits", "group_size")},
+    )
 
 
 def _resolve_shard_cache_size(
@@ -158,13 +184,57 @@ def _expert_storage_bytes(
     hidden_size: int, intermediate_size: int,
     quantization: dict[str, Any] | None,
 ) -> int:
-    logical_elements = 3 * hidden_size * intermediate_size
     if quantization is None:
-        return logical_elements * 2
-    # Packed weights plus one BF16 scale and bias per affine group.
-    return int(logical_elements * (
-        quantization["bits"] / 8 + 4 / quantization["group_size"]
-    ))
+        return 3 * hidden_size * intermediate_size * 2
+    total = 0
+    for projection in ("up_proj", "gate_proj", "down_proj"):
+        output_size, input_size = (
+            (hidden_size, intermediate_size)
+            if projection == "down_proj"
+            else (intermediate_size, hidden_size)
+        )
+        projection_quantization = _projection_quantization(
+            quantization, projection,
+        )
+        # MLX packs each input row into uint32 words. Scales and biases use
+        # one two-byte value each per affine group. Account for row rounding.
+        packed_columns = (
+            input_size * projection_quantization["bits"] + 31
+        ) // 32
+        groups = (
+            input_size + projection_quantization["group_size"] - 1
+        ) // projection_quantization["group_size"]
+        total += output_size * (packed_columns * 4 + groups * 4)
+    return total
+
+
+def _expected_projection_shapes(
+    hidden_size: int,
+    intermediate_size: int,
+    projection: str,
+    quantization: dict[str, Any] | None,
+) -> dict[str, tuple[int, int]]:
+    output_size, input_size = (
+        (hidden_size, intermediate_size)
+        if projection == "down_proj"
+        else (intermediate_size, hidden_size)
+    )
+    if quantization is None:
+        return {"weight": (output_size, input_size)}
+    projection_quantization = _projection_quantization(
+        quantization, projection,
+    )
+    packed_columns = (
+        input_size * projection_quantization["bits"] + 31
+    ) // 32
+    groups = (
+        input_size + projection_quantization["group_size"] - 1
+    ) // projection_quantization["group_size"]
+    return {
+        "weight": (output_size, packed_columns),
+        "scales": (output_size, groups),
+        "biases": (output_size, groups),
+    }
 
 
 def _validate_draft_tokenizer(tokenizer, draft_tokenizer) -> None:
@@ -484,6 +554,8 @@ def load_model_with_freetoken_cache(
     )
     num_experts = int(config.get("num_experts", config.get("num_local_experts", 0)))
     num_layers = int(config["num_hidden_layers"])
+    hidden_size = int(config["hidden_size"])
+    intermediate_size = int(config["moe_intermediate_size"])
 
     # Keep raw per-expert tensors independent. mlx-lm's normal sanitize() stacks
     # all 60 experts per layer; evaluating one slice can then materialize that
@@ -501,6 +573,25 @@ def load_model_with_freetoken_cache(
                 continue
             layer_id, expert_id = int(match.group(1)), int(match.group(2))
             projection, field = match.group(3), match.group(4)
+            expected_shapes = _expected_projection_shapes(
+                hidden_size, intermediate_size, projection,
+                expert_quantization,
+            )
+            expected_shape = expected_shapes.get(field)
+            if expected_shape is None or tuple(value.shape) != expected_shape:
+                raise ValueError(
+                    "expert tensor shape does not match quantization metadata: "
+                    f"{name} expected={expected_shape} actual={tuple(value.shape)}"
+                )
+            if expert_quantization is None:
+                if value.dtype != mx.bfloat16:
+                    raise ValueError(f"BF16 expert tensor has wrong dtype: {name}")
+            elif field == "weight" and value.dtype != mx.uint32:
+                raise ValueError(f"packed expert weight has wrong dtype: {name}")
+            elif field != "weight" and value.dtype not in {
+                mx.bfloat16, mx.float16, mx.float32,
+            }:
+                raise ValueError(f"expert quantization metadata has wrong dtype: {name}")
             rows[layer_id][expert_id].setdefault(projection, {})[field] = (
                 weight_file, name
             )
@@ -540,20 +631,24 @@ def load_model_with_freetoken_cache(
                             f"quantized expert projection is incomplete: layer={layer_id} "
                             f"expert={expert_id} projection={name}"
                         )
-                    projection.update(expert_quantization)
+                    projection.update(_projection_quantization(
+                        expert_quantization, name,
+                    ))
                 projections.append(projection)
             packed_rows.append(tuple(projections))
         sources.append(_LayerExpertSource(tuple(packed_rows)))
 
-    bank_format = (
-        f"mlx_affine{expert_quantization['bits']}"
-        if expert_quantization is not None else "bf16"
-    )
+    bank_format = "bf16"
+    if expert_quantization is not None:
+        bank_format = (
+            "mlx_affine_mixed"
+            if expert_quantization.get("projections")
+            else f"mlx_affine{expert_quantization['bits']}"
+        )
     banks = ExpertBanks(bank_format, {"experts": tuple(sources)})
     log = (lambda message: print(message, file=sys.stderr, flush=True)) if verbose else None
     expert_bytes = _expert_storage_bytes(
-        int(config["hidden_size"]), int(config["moe_intermediate_size"]),
-        expert_quantization,
+        hidden_size, intermediate_size, expert_quantization,
     )
     cache_fraction = _expert_cache_fraction(
         profile=profile, quantized_experts=expert_quantization is not None,

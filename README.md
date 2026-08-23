@@ -31,7 +31,7 @@ The default hybrid policy therefore optimizes for both speed and availability:
 | --- | --- |
 | Real FreeToken reuse | Expert bank, cache admission, hit/miss tracking, eviction, and offload participate in actual token generation. |
 | Adaptive hybrid residency | Keeps native MLX performance for models that fit and switches before loading when resident inference is unsafe. |
-| Expert-only quantization | Dense, attention, router, and shared-expert weights stay BF16 while only routed experts become MLX affine Q4. |
+| Expert-only quantization | Dense, attention, router, and shared-expert weights stay BF16 while routed experts use uniform Q4 or opt-in projection-aware precision. |
 | Unified memory budgeting | Accounts for dense weights, expert cache, optional speculative draft, runtime reserve, and current macOS pressure. |
 | Evidence-driven optimization | Reports rejected optimizations and controlled A/B results instead of presenting every experiment as a speedup. |
 
@@ -62,7 +62,7 @@ and the evidence behind the current defaults.
 - Apple Silicon (`macOS arm64`)
 - `Qwen/Qwen1.5-MoE-A2.7B` (`model_type=qwen2_moe`)
 - batch size 1 and local text generation
-- BF16, globally quantized MLX checkpoints, and BF16-dense/Q4-expert checkpoints
+- BF16, globally quantized MLX checkpoints, and BF16-dense/quantized-expert checkpoints
 
 There is intentionally no server, distributed runtime, multi-model expansion,
 mock expert path, or custom CUDA/Triton/Metal kernel in this first backend.
@@ -217,6 +217,30 @@ evaluate quality on their own workload; 4-bit is the recommended default. A
 2-bit experiment reached 6.18 tok/s but visibly damaged the single-prompt sample
 output and is not recommended. These smoke tests are not a systematic quality
 evaluation.
+
+Projection-aware expert precision is also available as an experimental opt-in.
+For example, this keeps `down_proj` at Q4 while using Q3 for `gate_proj` and
+`up_proj`:
+
+```bash
+.venv/bin/ft mlx-quantize-experts --model Qwen/Qwen1.5-MoE-A2.7B --output ./Qwen1.5-MoE-A2.7B-BF16-Q3UpGate-Q4Down --bits 3 --down-bits 4 --group-size 64
+.venv/bin/ft generate --backend mlx --model ./Qwen1.5-MoE-A2.7B-BF16-Q3UpGate-Q4Down --prompt Hello --raw-prompt --max-tokens 128 --profile performance --quiet-cache
+```
+
+In a fixed-pressure, equal-memory, interleaved 128-token A/B, this layout used
+1,015 cache slots instead of uniform Q4's 864, reduced misses from 3,489 to
+2,822, and improved the paired mean from 17.52 to 15.77 seconds (7.31 to 8.12
+tok/s, about 11.1%). Both peaked near 8.03GB. With both layouts forced to 864
+slots over 64 tokens, it was still about 3.4% faster and used about 0.62GB less
+peak memory.
+
+This is a speed/quality tradeoff, not the new default. On a small constructed
+135-token teacher-forced check, BF16, uniform Q4, Q3-up/gate-Q4-down, and
+uniform Q3 had NLL 2.618, 2.707, 2.725, and 2.865 respectively. The mixed
+layout stayed much closer to Q4 than uniform Q3, but this proxy is not a broad
+accuracy evaluation. Uniform Q4 remains the recommended default until the
+target workload has been evaluated. The projection metadata is a FreeToken
+checkpoint extension; ordinary mlx-lm does not load this expert-only format.
 
 ## Relationship with upstream FreeToken
 
