@@ -44,7 +44,8 @@ performance guarantees.
 | Qwen1.5-MoE-A2.7B path | Result | Peak MLX memory |
 | --- | ---: | ---: |
 | Stock `mlx-lm`, BF16 | Metal OOM before token 1 | 28.63GB reported |
-| FreeToken offload, BF16 | 1.88 tok/s | 5.83GB |
+| FreeToken offload, BF16 (conservative cache) | 1.88 tok/s | 5.83GB |
+| FreeToken offload, BF16 (safe expanded cache, 128 tokens) | 2.05 tok/s | 9.03GB |
 | FreeToken BF16-dense/Q4-experts | 4.49 tok/s | 7.93GB |
 | Native resident MLX, full Q4 | selected automatically when safe | about 8.8GB |
 
@@ -123,6 +124,15 @@ a 64-token pair took 34.45 versus 33.95 seconds. Pass `--no-async-overlap` or
 ```bash
 .venv/bin/ft generate --backend mlx --model Qwen/Qwen1.5-MoE-A2.7B --prompt Hello --raw-prompt --max-tokens 32 --profile performance --quiet-cache
 ```
+
+The BF16 performance profile now uses otherwise-idle safe budget for a larger
+expert cache. With the same fixed 10GB MLX limit and 3.2GB system headroom, it
+raised capacity from 121 to 304 experts. In controlled runs, misses fell from
+2,353 to 1,949 over 32 tokens and from 9,672 to 8,183 over 128 tokens. The
+128-token run improved from 64.59 to 62.33 seconds (about 3.6%, or 2.05 tok/s),
+while peak MLX memory rose from 5.86GB to 9.03GB. The budget remains bounded by
+current macOS memory pressure, dense/runtime/draft reserves, and the explicit
+MLX limit; `--profile stable` retains the conservative 20% BF16 cache fraction.
 
 To profile the real offload path without adding synchronization points, append
 `--detailed-timing`. The JSON report separates shard opens, cache admission,

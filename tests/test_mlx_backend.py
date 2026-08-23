@@ -16,6 +16,7 @@ from freetoken.mlx_backend import (
     _LayerExpertSource,
     _ShardPool,
     _expert_quantization,
+    _expert_cache_fraction,
     _expert_storage_bytes,
     _linear,
     _make_cached_switch,
@@ -71,6 +72,7 @@ class MLXExpertComputeTest(unittest.TestCase):
             np.array(expected.astype(mx.float32)),
         )
 
+
 class ExpertQuantizationTest(unittest.TestCase):
     def test_global_or_expert_specific_config(self):
         global_config = {"quantization": {"group_size": 64, "bits": 4}}
@@ -125,6 +127,17 @@ class ExpertQuantizationTest(unittest.TestCase):
         self.assertEqual(_resolve_cache_policy(
             "slru", profile="stable", quantized_experts=False,
         ), "slru")
+
+    def test_performance_profile_uses_spare_budget_for_bf16_experts(self):
+        self.assertEqual(_expert_cache_fraction(
+            profile="stable", quantized_experts=False,
+        ), 0.20)
+        self.assertEqual(_expert_cache_fraction(
+            profile="performance", quantized_experts=False,
+        ), 0.50)
+        self.assertEqual(_expert_cache_fraction(
+            profile="performance", quantized_experts=True,
+        ), 0.40)
 
 
 class DraftTokenizerTest(unittest.TestCase):

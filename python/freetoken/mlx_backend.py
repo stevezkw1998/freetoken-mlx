@@ -144,6 +144,16 @@ def _resolve_cache_policy(
     return "slru" if profile == "performance" and quantized_experts else "lru"
 
 
+def _expert_cache_fraction(*, profile: str, quantized_experts: bool) -> float:
+    if quantized_experts:
+        return 0.40
+    # BF16 experts are much larger, so the former 20% cap left several safe
+    # GiB unused in the performance profile and caused avoidable checkpoint
+    # page-ins. The residency budget still subtracts dense/runtime/draft bytes
+    # and current system headroom before this fraction is applied.
+    return 0.50 if profile == "performance" else 0.20
+
+
 def _expert_storage_bytes(
     hidden_size: int, intermediate_size: int,
     quantization: dict[str, Any] | None,
@@ -545,7 +555,9 @@ def load_model_with_freetoken_cache(
         int(config["hidden_size"]), int(config["moe_intermediate_size"]),
         expert_quantization,
     )
-    cache_fraction = 0.40 if expert_quantization is not None else 0.20
+    cache_fraction = _expert_cache_fraction(
+        profile=profile, quantized_experts=expert_quantization is not None,
+    )
     cache_budget = (
         expert_cache_budget_bytes
         if expert_cache_budget_bytes is not None
@@ -751,7 +763,10 @@ def _select_residency(args, model_path: Path, draft_path: Path | None, mx):
     quantized_experts = (
         mixed_experts or config.get("quantization") is not None
     )
-    cache_fraction = 0.40 if quantized_experts else 0.20
+    cache_fraction = _expert_cache_fraction(
+        profile=getattr(args, "profile", "stable"),
+        quantized_experts=quantized_experts,
+    )
     expert_cache_budget = max(
         0,
         min(
