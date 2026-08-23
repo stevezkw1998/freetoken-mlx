@@ -29,7 +29,7 @@ class MLXExpertComputeTest(unittest.TestCase):
         switch = _make_cached_switch(mx, nn, swiglu, cache, 0, 1 << 60)
         x = mx.array([[[1.0, 2.0]]])
         indices = mx.array([[[0, 1]]])
-        actual = switch(x, indices)
+        actual = switch(x, indices, overlap=x)
         expected = mx.stack(
             (swiglu(x, x), swiglu(2 * x, 2 * x)), axis=-2
         )

@@ -221,7 +221,7 @@ def _make_cached_switch(
             super().__init__()
             self._layer_id = layer_id
 
-        def __call__(self, x, indices):
+        def __call__(self, x, indices, overlap=None):
             # Routing tensors are tiny (batch=1, top-k); this is the explicit
             # synchronization point before FreeToken admits selected experts.
             started = time.perf_counter_ns()
@@ -229,6 +229,11 @@ def _make_cached_switch(
             if timing is not None:
                 timing["route_sync_ns"] += time.perf_counter_ns() - started
                 timing["layers"] += 1
+            if overlap is not None:
+                # The router dependency is now resolved. Submit the independent
+                # shared expert before CPU-side cache admission so Metal compute
+                # can overlap safetensors lookup/materialization on a miss.
+                mx.async_eval(overlap)
             expert_ids = list(dict.fromkeys(routed))
             if (
                 grouped_gemv is not None
@@ -294,6 +299,35 @@ def _make_cached_switch(
     return FreeTokenMLXSwitchGLU()
 
 
+def _make_overlapped_moe_block(mx, nn, original, switch):
+    """Qwen MoE block with shared-expert/cache-materialization overlap."""
+
+    class FreeTokenMLXOverlappedMoeBlock(nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.num_experts = original.num_experts
+            self.top_k = original.top_k
+            self.gate = original.gate
+            self.switch_mlp = switch
+            self.shared_expert = original.shared_expert
+            self.shared_expert_gate = original.shared_expert_gate
+
+        def __call__(self, x):
+            gates = mx.softmax(self.gate(x), axis=-1, precise=True)
+            indices = mx.stop_gradient(mx.argpartition(
+                -gates, kth=self.top_k - 1, axis=-1,
+            )[..., :self.top_k])
+            scores = mx.take_along_axis(gates, indices, axis=-1)
+
+            shared = self.shared_expert(x)
+            shared = mx.sigmoid(self.shared_expert_gate(x)) * shared
+            output = self.switch_mlp(x, indices, overlap=shared)
+            output = (output * scores[..., None]).sum(axis=-2)
+            return output + shared
+
+    return FreeTokenMLXOverlappedMoeBlock()
+
+
 def load_model_with_freetoken_cache(
     model_path: str,
     cache_size: int,
@@ -306,6 +340,7 @@ def load_model_with_freetoken_cache(
     profile: str = "stable",
     detailed_timing: bool = False,
     grouped_gemv: bool = False,
+    async_overlap: bool = False,
 ):
     (mx, nn, stream_generate, swiglu, load_tokenizer, load_config,
      Model, ModelArgs) = _mlx_imports()
@@ -409,12 +444,16 @@ def load_model_with_freetoken_cache(
             raise ValueError(f"Qwen2-MoE layer {layer_id} has no switch_mlp expert bank")
         # Detach the stacked expert modules from the model parameter tree. Dense
         # weights are evaluated normally; expert rows are evaluated only on miss.
-        layer.mlp.switch_mlp = _make_cached_switch(
+        switch = _make_cached_switch(
             mx, nn, swiglu, cache, layer_id, memory_limit, eval_interval,
             lazy_materialize=profile == "performance",
             timing=timing,
             grouped_gemv=grouped_expert,
         )
+        if async_overlap:
+            layer.mlp = _make_overlapped_moe_block(mx, nn, layer.mlp, switch)
+        else:
+            layer.mlp.switch_mlp = switch
     model.load_weights(list(dense_weights.items()), strict=False)
     model.eval()
     mx.eval(model.parameters())
@@ -430,6 +469,11 @@ def run(args: argparse.Namespace) -> int:
         if args.grouped_gemv is not None
         else args.profile == "performance"
     )
+    async_overlap = (
+        args.async_overlap
+        if args.async_overlap is not None
+        else args.profile == "performance"
+    )
     (mx, stream_generate, model, tokenizer, cache,
      memory_limit, shard_pool) = load_model_with_freetoken_cache(
         args.model,
@@ -442,6 +486,7 @@ def run(args: argparse.Namespace) -> int:
         profile=args.profile,
         detailed_timing=args.detailed_timing,
         grouped_gemv=grouped_gemv,
+        async_overlap=async_overlap,
     )
     prompt = args.prompt
     if not args.raw_prompt and getattr(tokenizer, "chat_template", None):
@@ -462,6 +507,7 @@ def run(args: argparse.Namespace) -> int:
         "model_type": SUPPORTED_MODEL_TYPE,
         "profile": args.profile,
         "grouped_gemv": grouped_gemv,
+        "async_overlap": async_overlap,
         "generated_tokens": generated,
         "elapsed_seconds": time.perf_counter() - started,
         "expert_cache": cache.stats(),
@@ -519,6 +565,13 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--grouped-gemv", action=argparse.BooleanOptionalAction, default=None,
         help="MLX-template top-4 BF16 grouped GEMV (default: performance profile)",
+    )
+    parser.add_argument(
+        "--async-overlap", action=argparse.BooleanOptionalAction, default=None,
+        help=(
+            "overlap shared expert compute and cache misses "
+            "(default: performance profile)"
+        ),
     )
     parser.add_argument(
         "--raw-prompt", action="store_true",
