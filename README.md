@@ -53,6 +53,10 @@ The main value is not a claim that offload always beats native MLX. It is a
 Pareto improvement: retain native speed when residency is safe, and keep models
 usable through bounded FreeToken offload when native MLX would fail.
 
+See the [performance tuning and failure guide](docs/MLX_PERFORMANCE_TUNING_GUIDE.md)
+for the controlled methodology, accepted optimizations, rejected experiments,
+and the evidence behind the current defaults.
+
 ## Supported scope
 
 - Apple Silicon (`macOS arm64`)
