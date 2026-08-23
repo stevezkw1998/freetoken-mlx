@@ -32,6 +32,7 @@ class MLXCliTest(unittest.TestCase):
     def test_stable_memory_defaults(self):
         args = build_parser().parse_args(["--backend", "mlx", "--model", "model"])
         self.assertEqual(args.moe_cache_size, 4)
+        self.assertIsNone(args.expert_cache_budget_gb)
         self.assertEqual(args.allocator_cache_mb, 256)
         self.assertIsNone(args.memory_limit_gb)
         self.assertEqual(args.profile, "stable")
@@ -63,6 +64,18 @@ class MLXCliTest(unittest.TestCase):
             "--no-async-overlap",
         ])
         self.assertFalse(no_overlap.async_overlap)
+
+    def test_expert_cache_budget_is_explicit_and_positive(self):
+        args = build_parser().parse_args([
+            "--backend", "mlx", "--model", "model",
+            "--expert-cache-budget-gb", "0.75",
+        ])
+        self.assertEqual(args.expert_cache_budget_gb, 0.75)
+        with self.assertRaisesRegex(ValueError, "must be positive"):
+            main([
+                "--backend", "mlx", "--model", "model",
+                "--expert-cache-budget-gb", "0",
+            ])
 
     def test_metal_oom_is_reported_without_traceback(self):
         stderr = StringIO()

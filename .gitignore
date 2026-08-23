@@ -222,6 +222,7 @@ kernels_exp/
 # Paper build scratch (the named submission PDF remains tracked)
 tmp/
 output/pdf/main.*
+.DS_Store
 refs/
 
 benchmarks/cross_framework

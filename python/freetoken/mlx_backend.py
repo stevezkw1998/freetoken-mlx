@@ -1005,6 +1005,13 @@ def run(args: argparse.Namespace) -> int:
         if args.async_overlap is not None
         else args.profile == "performance"
     )
+    expert_cache_budget = decision["offload_expert_cache_budget_bytes"]
+    if args.expert_cache_budget_gb is not None:
+        requested_budget = int(args.expert_cache_budget_gb * (1 << 30))
+        decision["offload_expert_cache_policy_budget_bytes"] = expert_cache_budget
+        decision["offload_expert_cache_requested_bytes"] = requested_budget
+        expert_cache_budget = min(expert_cache_budget, requested_budget)
+        decision["offload_expert_cache_budget_bytes"] = expert_cache_budget
     (mx, stream_generate, model, tokenizer, cache,
      memory_limit, shard_pool, backend_info) = load_model_with_freetoken_cache(
         str(model_path),
@@ -1019,7 +1026,7 @@ def run(args: argparse.Namespace) -> int:
         grouped_gemv=grouped_gemv,
         async_overlap=async_overlap,
         cache_policy=args.cache_policy,
-        expert_cache_budget_bytes=decision["offload_expert_cache_budget_bytes"],
+        expert_cache_budget_bytes=expert_cache_budget,
     )
     draft_model = None
     if draft_path is not None:
@@ -1075,6 +1082,13 @@ def build_parser() -> argparse.ArgumentParser:
         help="stable minimizes memory; performance uses the measured safe cache/eval preset",
     )
     parser.add_argument("--moe-cache-size", type=int, default=4)
+    parser.add_argument(
+        "--expert-cache-budget-gb", type=float,
+        help=(
+            "cap expert-cache bytes for controlled Pareto measurements; "
+            "the runtime still clamps this to its safe memory budget"
+        ),
+    )
     parser.add_argument(
         "--memory-limit-gb", type=float,
         help="MLX working-set limit; default is 90%% of the device recommendation",
@@ -1132,6 +1146,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         raise ValueError("--max-tokens must be at least 1")
     if args.moe_cache_size < 1:
         raise ValueError("--moe-cache-size must be at least 1")
+    if args.expert_cache_budget_gb is not None and args.expert_cache_budget_gb <= 0:
+        raise ValueError("--expert-cache-budget-gb must be positive")
     if args.num_draft_tokens < 1:
         raise ValueError("--num-draft-tokens must be at least 1")
     try:
