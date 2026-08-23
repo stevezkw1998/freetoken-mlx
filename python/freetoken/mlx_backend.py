@@ -126,6 +126,14 @@ def _expert_quantization(config: dict[str, Any]) -> dict[str, Any] | None:
     return {"mode": mode, "bits": bits, "group_size": group_size}
 
 
+def _resolve_shard_cache_size(
+    requested: int | None, *, quantized_experts: bool, num_shards: int,
+) -> int:
+    if requested is not None:
+        return requested
+    return min(8, num_shards) if quantized_experts else 1
+
+
 def _expert_storage_bytes(
     hidden_size: int, intermediate_size: int,
     quantization: dict[str, Any] | None,
@@ -406,7 +414,7 @@ def load_model_with_freetoken_cache(
     verbose: bool = True,
     memory_limit_gb: float | None = None,
     allocator_cache_mb: int = 256,
-    shard_cache_size: int = 1,
+    shard_cache_size: int | None = None,
     eval_interval: int = 1,
     profile: str = "stable",
     detailed_timing: bool = False,
@@ -429,7 +437,7 @@ def load_model_with_freetoken_cache(
         raise ValueError("MLX memory limit must be at least 2 GiB and below physical memory")
     if allocator_cache_mb < 0:
         raise ValueError("MLX allocator cache limit cannot be negative")
-    if shard_cache_size < 0:
+    if shard_cache_size is not None and shard_cache_size < 0:
         raise ValueError("shard cache size cannot be negative")
     if eval_interval < 1:
         raise ValueError("eval interval must be at least 1")
@@ -459,7 +467,8 @@ def load_model_with_freetoken_cache(
         [dict() for _ in range(num_experts)] for _ in range(num_layers)
     ]
     dense_weights = {}
-    for weight_file in glob.glob(str(model_path / "model*.safetensors")):
+    weight_files = glob.glob(str(model_path / "model*.safetensors"))
+    for weight_file in weight_files:
         for name, value in mx.load(weight_file).items():
             match = EXPERT_WEIGHT_RE.match(name)
             if match is None:
@@ -547,6 +556,15 @@ def load_model_with_freetoken_cache(
         "shard_open_ns", "route_sync_ns", "ensure_ns", "graph_build_ns",
         "explicit_eval_ns", "layers",
     )} if detailed_timing else None)
+    # Quantized checkpoints have three tensors per projection and parsing their
+    # large shard mappings repeatedly dominates decode. Retain all mappings (up
+    # to eight) while consumed expert arrays are still removed individually, so
+    # LRU eviction continues to release evaluated weights.
+    shard_cache_size = _resolve_shard_cache_size(
+        shard_cache_size,
+        quantized_experts=expert_quantization is not None,
+        num_shards=len(weight_files),
+    )
     shard_pool = _ShardPool(mx, shard_cache_size, timing)
     cache = MLXOffloadMoeCache(
         banks, num_experts, cache_size,
@@ -937,8 +955,8 @@ def build_parser() -> argparse.ArgumentParser:
         help="maximum MLX free-buffer cache (default: 256 MiB)",
     )
     parser.add_argument(
-        "--shard-cache-size", type=int, default=1,
-        help="parsed safetensors shard mappings to retain (default: 1)",
+        "--shard-cache-size", type=int,
+        help="parsed shard mappings; auto keeps quantized shards, one for BF16",
     )
     parser.add_argument(
         "--eval-interval", type=int, default=1,

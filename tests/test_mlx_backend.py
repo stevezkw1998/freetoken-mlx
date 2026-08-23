@@ -20,6 +20,7 @@ from freetoken.mlx_backend import (
     _linear,
     _make_cached_switch,
     _make_materializer,
+    _resolve_shard_cache_size,
     _select_residency,
     _validate_draft_tokenizer,
 )
@@ -95,6 +96,20 @@ class ExpertQuantizationTest(unittest.TestCase):
         self.assertEqual(_expert_storage_bytes(
             32, 64, {"mode": "affine", "group_size": 64, "bits": 4},
         ), 3_456)
+
+    def test_quantized_shard_cache_keeps_mappings_but_bf16_stays_small(self):
+        self.assertEqual(_resolve_shard_cache_size(
+            None, quantized_experts=True, num_shards=12,
+        ), 8)
+        self.assertEqual(_resolve_shard_cache_size(
+            None, quantized_experts=True, num_shards=2,
+        ), 2)
+        self.assertEqual(_resolve_shard_cache_size(
+            None, quantized_experts=False, num_shards=8,
+        ), 1)
+        self.assertEqual(_resolve_shard_cache_size(
+            3, quantized_experts=False, num_shards=8,
+        ), 3)
 
 
 class DraftTokenizerTest(unittest.TestCase):

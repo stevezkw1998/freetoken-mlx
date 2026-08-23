@@ -128,6 +128,16 @@ Python graph construction, explicit evaluations, and router synchronization.
 `route_sync_ms` includes the dependent MLX graph completed before expert IDs
 can be read on the CPU; it is not merely the cost of converting four indices.
 
+Quantized expert checkpoints automatically retain parsed mappings for up to
+eight safetensors shards while still removing each consumed expert array from
+the mapping. This avoids repeatedly parsing thousands of packed weight/scale/
+bias entries without keeping evicted expert weights alive. With a fixed
+600-expert cache and the same 10GB MLX limit, this raised full-Q4 decode from
+roughly 3.6 to 5.0 tok/s and BF16-dense/Q4-expert decode from 3.20 to 4.42 tok/s
+on the test M4. Pure BF16 keeps the conservative one-shard default because
+retaining more mappings did not improve its measured throughput. Override the
+automatic choice with `--shard-cache-size` when profiling another checkpoint.
+
 MLX affine-quantized checkpoints are also served through the same FreeToken
 expert bank and cache. Packed weights, scales, and biases are loaded only for
 selected experts; the JSON report identifies the format in

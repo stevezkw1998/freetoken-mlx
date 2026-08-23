@@ -35,7 +35,7 @@ class MLXCliTest(unittest.TestCase):
         self.assertEqual(args.allocator_cache_mb, 256)
         self.assertIsNone(args.memory_limit_gb)
         self.assertEqual(args.profile, "stable")
-        self.assertEqual(args.shard_cache_size, 1)
+        self.assertIsNone(args.shard_cache_size)
         self.assertEqual(args.eval_interval, 1)
         self.assertFalse(args.detailed_timing)
         self.assertIsNone(args.grouped_gemv)
