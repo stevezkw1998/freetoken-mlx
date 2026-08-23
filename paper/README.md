@@ -20,5 +20,5 @@ bash paper/build.sh
 ```
 
 The draft is intentionally framed as a preliminary single-device systems
-study. Before submission, replace the GitHub author handle with the publication
-name and expand quality evaluation beyond the included 135-token proxy.
+study. Before submission, expand quality evaluation beyond the included
+135-token proxy.

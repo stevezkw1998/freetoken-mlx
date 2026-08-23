@@ -37,15 +37,13 @@ evidence for a general Apple Silicon inference result.
 
 ## Highest-leverage work before August 29
 
-1. Replace the GitHub handle in `main.tex` with the publication name and the
-   email associated with the author's OpenReview profile.
-2. Run at least five randomized/interleaved repeats for uniform Q4 versus
+1. Run at least five randomized/interleaved repeats for uniform Q4 versus
    Q3-gate/up-Q4-down on three prompts; report median and IQR.
-3. Expand teacher-forced quality evaluation from 135 to at least 1,000 public
+2. Expand teacher-forced quality evaluation from 135 to at least 1,000 public
    tokens, ideally WikiText-2 or a similarly traceable corpus.
-4. Save raw JSON generation reports and the exact benchmark harness under
+3. Save raw JSON generation reports and the exact benchmark harness under
    `paper/data/`.
-5. If possible, repeat the primary result on a second Apple Silicon memory tier.
+4. If possible, repeat the primary result on a second Apple Silicon memory tier.
 
-The paper already states these evidence limits. Items 2--4 offer the largest
+The paper already states these evidence limits. Items 1--3 offer the largest
 acceptance gain without expanding the system scope.
