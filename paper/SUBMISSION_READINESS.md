@@ -5,8 +5,9 @@
 - Venue: Workshop on ML for Systems at NeurIPS 2026.
 - Scope: includes systems for LLM serving, inference optimization, memory and
   compute allocation, heterogeneous accelerators, and reproducible evaluation.
-- Paper type: extended abstract, up to four content pages. This draft
-  intentionally uses two content pages plus references.
+- Paper type: extended abstract, up to four content pages. This draft uses
+  three content pages plus references so both system and evaluation figures
+  remain visible.
 - References and appendices: excluded from the strict four-page content limit.
 - Format: official NeurIPS 2026 LaTeX style.
 - Review identity: submissions do not have to be anonymized; this draft uses
@@ -20,7 +21,7 @@ Official source: <https://mlforsystems.org/call_for_papers.html>
 
 ## Current verdict
 
-**Near-ready workshop submission.** The focused two-page artifact supports a
+**Near-ready workshop submission.** The focused three-page artifact supports a
 narrow systems contribution and fits the workshop. It is not yet evidence for
 a general Apple Silicon inference result.
 

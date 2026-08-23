@@ -63,6 +63,24 @@ Qwen1.5-MoE-A2.7B on Apple Silicon.
 
 \section{System design}
 
+\begin{figure}[H]
+  \centering
+  \setlength{\fboxsep}{4pt}
+  \small
+  \colorbox{ftlight}{\parbox{0.20\linewidth}{\centering Dense/router/\\shared BF16}}
+  $\rightarrow$
+  \colorbox{ftlight}{\parbox{0.13\linewidth}{\centering top-$k$\\routing}}
+  $\rightarrow$
+  \colorbox{ftlight}{\parbox{0.20\linewidth}{\centering selected-expert\\MLX compute}}\\[5pt]
+  \fbox{\parbox{0.18\linewidth}{\centering safetensor\\expert bank}}
+  $\rightarrow$
+  \colorbox{ftlight}{\parbox{0.22\linewidth}{\centering bounded global\\LRU / SLRU cache}}
+  $\nearrow$
+  \caption{Only router-selected experts enter the MLX compute graph;
+  FreeToken's expert bank and bounded cache remain on the serving path.}
+  \label{fig:design}
+\end{figure}
+
 \paragraph{Execution and caching.}
 Dense attention, router, and shared-expert tensors remain resident MLX arrays.
 Routed tensors remain separate safetensors entries addressed by
@@ -148,7 +166,6 @@ A 135-token proxy yielded NLL 2.618 (BF16), 2.707 (Q4), 2.725 (Q3/Q3/Q4), and
 2.865 (Q3). It cannot establish quality, so Q4 remains default; expert stacking
 and a grouped-Q4 kernel both slowed end-to-end execution.
 
-\clearpage
 \bibliographystyle{plainnat}
 \bibliography{references}
 

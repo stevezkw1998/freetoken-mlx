@@ -3,8 +3,8 @@
 This directory contains the NeurIPS 2026 ML for Systems Workshop submission
 draft, a concise Markdown research note, and the evidence manifest.
 
-- `main.tex`: canonical two-content-page workshop manuscript in the official
-  NeurIPS 2026 format (`sglblindworkshop`); references follow separately.
+- `main.tex`: canonical three-content-page workshop manuscript in the official
+  NeurIPS 2026 format (`sglblindworkshop`); references follow the body.
 - `references.bib`: references used by the workshop manuscript.
 - `SUBMISSION_READINESS.md`: verified venue gate, review rubric, and remaining
   high-leverage work.
