@@ -57,6 +57,10 @@ See the [performance tuning and failure guide](docs/MLX_PERFORMANCE_TUNING_GUIDE
 for the controlled methodology, accepted optimizations, rejected experiments,
 and the evidence behind the current defaults.
 
+The [NeurIPS 2026 ML for Systems Workshop draft](paper/main.tex) and its
+[submission-readiness audit](paper/SUBMISSION_READINESS.md) summarize the
+design, controlled results, limitations, and relationship to upstream FreeToken.
+
 ## Supported scope
 
 - Apple Silicon (`macOS arm64`)

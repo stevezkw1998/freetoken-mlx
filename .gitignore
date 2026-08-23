@@ -218,6 +218,10 @@ __marimo__/
 
 # Kernel experiment scratch area: keep ignored, do not commit
 kernels_exp/
+
+# Paper build scratch (the named submission PDF remains tracked)
+tmp/
+output/pdf/main.*
 refs/
 
 benchmarks/cross_framework
