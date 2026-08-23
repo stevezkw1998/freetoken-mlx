@@ -7,7 +7,12 @@ import mlx.nn as nn
 import numpy as np
 from mlx_lm.models.activations import swiglu
 
-from freetoken.mlx_backend import _ShardPool, _make_cached_switch
+from freetoken.mlx_backend import (
+    _LayerExpertSource,
+    _ShardPool,
+    _make_cached_switch,
+    _make_materializer,
+)
 from freetoken.expert_banks import ExpertBanks
 from freetoken.mlx_cache import MLXOffloadMoeCache
 
@@ -55,6 +60,35 @@ class ShardPoolTest(unittest.TestCase):
         # the shard pool after the expert cache releases it.
         self.assertIs(pool.take("shard", "first"), first)
         self.assertEqual((pool.opens, FakeMX.calls), (2, 2))
+
+    def test_lazy_materializer_defers_array_evaluation(self):
+        class Array:
+            pass
+
+        class FakeMX:
+            array = Array
+            eval_calls = 0
+
+            @staticmethod
+            def load(path):
+                return {"up": Array(), "gate": Array(), "down": Array()}
+
+            @classmethod
+            def eval(cls, *arrays):
+                cls.eval_calls += 1
+
+        refs = (
+            {"weight": ("shard", "up")},
+            {"weight": ("shard", "gate")},
+            {"weight": ("shard", "down")},
+        )
+        source = _LayerExpertSource((refs,))
+        pool = _ShardPool(FakeMX, capacity=0)
+
+        _make_materializer(FakeMX, pool, eager=False)(source, 0)
+        self.assertEqual(FakeMX.eval_calls, 0)
+        _make_materializer(FakeMX, pool, eager=True)(source, 0)
+        self.assertEqual(FakeMX.eval_calls, 1)
 
 
 if __name__ == "__main__":

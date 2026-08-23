@@ -71,7 +71,7 @@ class _ShardPool:
         self._mappings.clear()
 
 
-def _make_materializer(mx, shard_pool: _ShardPool):
+def _make_materializer(mx, shard_pool: _ShardPool, eager: bool = True):
     def materialize(source: _LayerExpertSource, expert_id: int):
         refs = source.rows[expert_id]
         expert = []
@@ -88,7 +88,8 @@ def _make_materializer(mx, shard_pool: _ShardPool):
             expert.append(fields)
         expert = tuple(expert)
         arrays = [v for projection in expert for v in projection.values() if isinstance(v, mx.array)]
-        mx.eval(*arrays)
+        if eager:
+            mx.eval(*arrays)
         return expert
 
     return materialize
@@ -116,6 +117,7 @@ def _linear(mx, x, projection: dict[str, Any]):
 def _make_cached_switch(
     mx, nn, swiglu, cache: MLXOffloadMoeCache, layer_id: int, memory_limit: int,
     eval_interval: int = 1,
+    lazy_materialize: bool = False,
 ):
     class FreeTokenMLXSwitchGLU(nn.Module):
         def __init__(self):
@@ -130,6 +132,15 @@ def _make_cached_switch(
             output = None
             for expert_id in expert_ids:
                 up, gate, down = cache.ensure_expert(self._layer_id, expert_id)
+                if lazy_materialize and x.shape[-2] > 1:
+                    # Long prefill can route many experts per layer. Keep its
+                    # weight lifetime eager; delayed materialization is bounded
+                    # to batch=1 single-token decode graphs.
+                    mx.eval(*(
+                        value for projection in (up, gate, down)
+                        for value in projection.values()
+                        if isinstance(value, mx.array)
+                    ))
                 expert_y = swiglu(_linear(mx, x, gate), _linear(mx, x, up))
                 expert_y = _linear(mx, expert_y, down)
                 mask = (indices == expert_id)[..., None]
@@ -248,7 +259,9 @@ def load_model_with_freetoken_cache(
         cache_size = safe_slots
     shard_pool = _ShardPool(mx, shard_cache_size)
     cache = MLXOffloadMoeCache(
-        banks, num_experts, cache_size, _make_materializer(mx, shard_pool), log=log
+        banks, num_experts, cache_size,
+        _make_materializer(mx, shard_pool, eager=profile != "performance"),
+        log=log,
     )
     for layer_id, layer in enumerate(model.layers):
         if getattr(getattr(layer, "mlp", None), "switch_mlp", None) is None:
@@ -256,7 +269,8 @@ def load_model_with_freetoken_cache(
         # Detach the stacked expert modules from the model parameter tree. Dense
         # weights are evaluated normally; expert rows are evaluated only on miss.
         layer.mlp.switch_mlp = _make_cached_switch(
-            mx, nn, swiglu, cache, layer_id, memory_limit, eval_interval
+            mx, nn, swiglu, cache, layer_id, memory_limit, eval_interval,
+            lazy_materialize=profile == "performance",
         )
     model.load_weights(list(dense_weights.items()), strict=False)
     model.eval()
