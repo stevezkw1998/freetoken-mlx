@@ -3,20 +3,9 @@
 from __future__ import annotations
 
 from collections import OrderedDict
-from dataclasses import dataclass
 from typing import Any, Callable
 
-
-@dataclass(frozen=True)
-class MLXExpertBanks:
-    """Lazy expert sources indexed as ``sources[layer_id][expert_id]``."""
-
-    sources: tuple[Any, ...]
-    num_experts: int
-
-    @property
-    def num_layers(self) -> int:
-        return len(self.sources)
+from freetoken.expert_banks import ExpertBanks
 
 
 class MLXOffloadMoeCache:
@@ -28,14 +17,17 @@ class MLXOffloadMoeCache:
     pinned-host/PCIe copy operation; ``materialize`` is the backend-specific transfer.
     """
 
-    def __init__(self, banks: MLXExpertBanks, cache_size: int,
+    def __init__(self, banks: ExpertBanks, num_experts: int, cache_size: int,
                  materialize: Callable[[Any, int], Any], *,
                  log: Callable[[str], None] | None = None) -> None:
         if cache_size < 1:
             raise ValueError("MLX expert cache size must be at least 1")
-        if banks.num_layers < 1 or banks.num_experts < 1:
+        sources = banks.sources.get("experts", ())
+        if not sources or num_experts < 1:
             raise ValueError("MLX expert banks must contain layers and experts")
         self.banks = banks
+        self.num_layers = len(sources)
+        self.num_experts = num_experts
         self.cache_size = cache_size
         self._materialize = materialize
         self._log = log
@@ -43,9 +35,9 @@ class MLXOffloadMoeCache:
         self.hits = self.misses = self.loads = self.evictions = 0
 
     def ensure_expert(self, layer_id: int, expert_id: int) -> Any:
-        if not 0 <= layer_id < self.banks.num_layers:
+        if not 0 <= layer_id < self.num_layers:
             raise IndexError(f"layer id {layer_id} outside expert bank")
-        if not 0 <= expert_id < self.banks.num_experts:
+        if not 0 <= expert_id < self.num_experts:
             raise IndexError(f"expert id {expert_id} outside expert bank")
         key = (layer_id, expert_id)
         if key in self._slots:
@@ -56,7 +48,7 @@ class MLXOffloadMoeCache:
             return value
 
         # Materialize before mutating the LRU so a failed bank load is atomic.
-        value = self._materialize(self.banks.sources[layer_id], expert_id)
+        value = self._materialize(self.banks.sources["experts"][layer_id], expert_id)
         self.misses += 1
         self.loads += 1
         if len(self._slots) == self.cache_size:
@@ -77,4 +69,4 @@ class MLXOffloadMoeCache:
                 "capacity": self.cache_size}
 
 
-__all__ = ["MLXExpertBanks", "MLXOffloadMoeCache"]
+__all__ = ["MLXOffloadMoeCache"]

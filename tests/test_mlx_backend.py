@@ -8,7 +8,8 @@ import numpy as np
 from mlx_lm.models.activations import swiglu
 
 from freetoken.mlx_backend import _make_cached_switch
-from freetoken.mlx_cache import MLXExpertBanks, MLXOffloadMoeCache
+from freetoken.expert_banks import ExpertBanks
+from freetoken.mlx_cache import MLXOffloadMoeCache
 
 
 class MLXExpertComputeTest(unittest.TestCase):
@@ -17,7 +18,8 @@ class MLXExpertComputeTest(unittest.TestCase):
         doubled = {"weight": 2 * mx.eye(2)}
         rows = (((identity, identity, identity), (doubled, doubled, identity)),)
         cache = MLXOffloadMoeCache(
-            MLXExpertBanks(rows, 2), 2, lambda source, expert: source[expert]
+            ExpertBanks("bf16", {"experts": rows}),
+            2, 2, lambda source, expert: source[expert]
         )
         switch = _make_cached_switch(mx, nn, swiglu, cache, 0)
         x = mx.array([[[1.0, 2.0]]])

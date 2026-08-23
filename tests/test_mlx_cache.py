@@ -2,15 +2,16 @@ from __future__ import annotations
 
 import unittest
 
-from freetoken.mlx_cache import MLXExpertBanks, MLXOffloadMoeCache
+from freetoken.expert_banks import ExpertBanks
+from freetoken.mlx_cache import MLXOffloadMoeCache
 
 
 class MLXOffloadMoeCacheTest(unittest.TestCase):
     def test_hit_miss_and_lru_eviction(self):
         loads = []
         cache = MLXOffloadMoeCache(
-            MLXExpertBanks(("layer0",), 3),
-            2,
+            ExpertBanks("bf16", {"experts": ("layer0",)}),
+            3, 2,
             lambda source, expert: loads.append((source, expert)) or f"expert-{expert}",
         )
         self.assertEqual(cache.ensure_expert(0, 0), "expert-0")
@@ -30,14 +31,18 @@ class MLXOffloadMoeCacheTest(unittest.TestCase):
         def fail(_source, _expert):
             raise RuntimeError("bank read failed")
 
-        cache = MLXOffloadMoeCache(MLXExpertBanks((object(),), 1), 1, fail)
+        cache = MLXOffloadMoeCache(
+            ExpertBanks("bf16", {"experts": (object(),)}), 1, 1, fail
+        )
         with self.assertRaisesRegex(RuntimeError, "bank read failed"):
             cache.ensure_expert(0, 0)
         self.assertEqual(cache.stats()["resident"], 0)
         self.assertEqual(cache.stats()["misses"], 0)
 
     def test_bounds(self):
-        cache = MLXOffloadMoeCache(MLXExpertBanks((object(),), 2), 1, lambda s, e: e)
+        cache = MLXOffloadMoeCache(
+            ExpertBanks("bf16", {"experts": (object(),)}), 2, 1, lambda s, e: e
+        )
         with self.assertRaises(IndexError):
             cache.ensure_expert(1, 0)
         with self.assertRaises(IndexError):

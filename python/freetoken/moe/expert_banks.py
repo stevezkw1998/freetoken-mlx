@@ -18,35 +18,14 @@ from __future__ import annotations
 import glob
 import os
 import threading
-from dataclasses import dataclass, field
-
 import torch
 
+from freetoken.expert_banks import ExpertBanks
 from freetoken.utils import init_logger
 
 from .offload_cache import _BANK_SCHEMAS
 
 logger = init_logger(__name__)
-
-
-@dataclass(frozen=True)
-class ExpertBanks:
-    """Loaded expert banks, normalized for ``OffloadMoeCache`` wiring."""
-
-    quant_format: str  # _BANK_SCHEMAS key
-    # Pinned host banks, keyed by the format's schema: one [num_experts, ...]
-    # tensor per layer (independent allocations -> per-layer host attributes).
-    sources: dict[str, list[torch.Tensor]]
-    # marlin/b12x per-expert global scales ([L*E]); None for formats without them
-    gate_up_alpha: torch.Tensor | None = field(default=None)
-    down_alpha: torch.Tensor | None = field(default=None)
-    # Per-layer HostResidency values; None -> all pinned (the only class
-    # served; policies that assign other classes are not implemented).
-    layer_residency: list[str] | None = field(default=None)
-    # True iff the ``layer_sink`` passed to the loader was actually engaged (each layer
-    # streamed straight to its sink instead of staying materialized here) -- set by
-    # convert.py's per-format streaming gate; ``sources`` may hold released tensors.
-    streamed: bool = False
 
 
 _PARALLEL_CHUNK = 8 << 20  # default O_DIRECT chunk for the parallel reader

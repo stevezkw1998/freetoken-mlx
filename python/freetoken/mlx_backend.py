@@ -12,7 +12,8 @@ import time
 from pathlib import Path
 from typing import Any, Sequence
 
-from freetoken.mlx_cache import MLXExpertBanks, MLXOffloadMoeCache
+from freetoken.expert_banks import ExpertBanks
+from freetoken.mlx_cache import MLXOffloadMoeCache
 
 SUPPORTED_MODEL_TYPE = "qwen2_moe"
 
@@ -147,9 +148,11 @@ def load_model_with_freetoken_cache(model_path: str, cache_size: int, *, verbose
             packed_rows.append((row["up_proj"], row["gate_proj"], row["down_proj"]))
         sources.append(_LayerExpertSource(tuple(packed_rows)))
 
-    banks = MLXExpertBanks(tuple(sources), num_experts)
+    banks = ExpertBanks("bf16", {"experts": tuple(sources)})
     log = (lambda message: print(message, file=sys.stderr, flush=True)) if verbose else None
-    cache = MLXOffloadMoeCache(banks, cache_size, _make_materializer(mx), log=log)
+    cache = MLXOffloadMoeCache(
+        banks, num_experts, cache_size, _make_materializer(mx), log=log
+    )
     for layer_id, layer in enumerate(model.layers):
         if getattr(getattr(layer, "mlp", None), "switch_mlp", None) is None:
             raise ValueError(f"Qwen2-MoE layer {layer_id} has no switch_mlp expert bank")
