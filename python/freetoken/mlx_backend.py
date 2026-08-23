@@ -9,6 +9,7 @@ import platform
 import re
 import sys
 import time
+from collections import OrderedDict
 from pathlib import Path
 from typing import Any, Sequence
 
@@ -41,18 +42,49 @@ class _LayerExpertSource:
         self.rows = rows
 
 
-def _make_materializer(mx):
+class _ShardPool:
+    """Small LRU of parsed safetensors mappings without resident expert rows."""
+
+    def __init__(self, mx, capacity: int):
+        self.mx = mx
+        self.capacity = capacity
+        self._mappings = OrderedDict()
+        self.opens = 0
+        self.hits = 0
+
+    def take(self, path: str, key: str):
+        mapping = self._mappings.pop(path, None)
+        if mapping is None or key not in mapping:
+            mapping = self.mx.load(path)
+            self.opens += 1
+        else:
+            self.hits += 1
+        # Removing the selected row is essential: after expert-cache eviction,
+        # the parsed shard mapping must not keep its evaluated Metal array alive.
+        value = mapping.pop(key)
+        self._mappings[path] = mapping
+        while len(self._mappings) > self.capacity:
+            self._mappings.popitem(last=False)
+        return value
+
+    def clear(self):
+        self._mappings.clear()
+
+
+def _make_materializer(mx, shard_pool: _ShardPool):
     def materialize(source: _LayerExpertSource, expert_id: int):
         refs = source.rows[expert_id]
-        loaded = {}
         expert = []
+        local_loaded = {}
         for projection in refs:
             fields = {}
             for field, (path, key) in projection.items():
-                if path not in loaded:
-                    loaded[path] = mx.load(path)
-                shard = loaded[path]
-                fields[field] = shard[key]
+                if shard_pool.capacity == 0:
+                    if path not in local_loaded:
+                        local_loaded[path] = mx.load(path)
+                    fields[field] = local_loaded[path][key]
+                else:
+                    fields[field] = shard_pool.take(path, key)
             expert.append(fields)
         expert = tuple(expert)
         arrays = [v for projection in expert for v in projection.values() if isinstance(v, mx.array)]
@@ -82,7 +114,8 @@ def _linear(mx, x, projection: dict[str, Any]):
 
 
 def _make_cached_switch(
-    mx, nn, swiglu, cache: MLXOffloadMoeCache, layer_id: int, memory_limit: int
+    mx, nn, swiglu, cache: MLXOffloadMoeCache, layer_id: int, memory_limit: int,
+    eval_interval: int = 1,
 ):
     class FreeTokenMLXSwitchGLU(nn.Module):
         def __init__(self):
@@ -107,13 +140,15 @@ def _make_cached_switch(
             # Bound the lazy graph to one MoE layer. Without this synchronization,
             # evicted expert weights remain referenced by the full 24-layer graph
             # until logits are evaluated and a 16 GiB machine eventually OOMs.
-            mx.eval(output)
-            used = mx.get_active_memory() + mx.get_cache_memory()
-            if used > int(memory_limit * 0.85):
-                # Preserve at least one decode top-k working set. Shrinking is
-                # monotonic for this run so repeated pressure cannot thrash.
-                cache.resize(max(4, cache.cache_size // 2))
-                mx.clear_cache()
+            if (self._layer_id + 1) % eval_interval == 0 or \
+                    self._layer_id + 1 == cache.num_layers:
+                mx.eval(output)
+                used = mx.get_active_memory() + mx.get_cache_memory()
+                if used > int(memory_limit * 0.85):
+                    # Preserve at least one decode top-k working set. Shrinking is
+                    # monotonic for this run so repeated pressure cannot thrash.
+                    cache.resize(max(4, cache.cache_size // 2))
+                    mx.clear_cache()
             return output
 
     return FreeTokenMLXSwitchGLU()
@@ -126,6 +161,9 @@ def load_model_with_freetoken_cache(
     verbose: bool = True,
     memory_limit_gb: float | None = None,
     allocator_cache_mb: int = 256,
+    shard_cache_size: int = 1,
+    eval_interval: int = 1,
+    profile: str = "stable",
 ):
     (mx, nn, stream_generate, swiglu, load_tokenizer, load_config,
      Model, ModelArgs) = _mlx_imports()
@@ -142,6 +180,10 @@ def load_model_with_freetoken_cache(
         raise ValueError("MLX memory limit must be at least 2 GiB and below physical memory")
     if allocator_cache_mb < 0:
         raise ValueError("MLX allocator cache limit cannot be negative")
+    if shard_cache_size < 0:
+        raise ValueError("shard cache size cannot be negative")
+    if eval_interval < 1:
+        raise ValueError("eval interval must be at least 1")
     mx.set_memory_limit(memory_limit)
     mx.set_cache_limit(allocator_cache_mb << 20)
     mx.reset_peak_memory()
@@ -194,6 +236,9 @@ def load_model_with_freetoken_cache(
     log = (lambda message: print(message, file=sys.stderr, flush=True)) if verbose else None
     expert_bytes = 6 * int(config["hidden_size"]) * int(config["moe_intermediate_size"])
     safe_slots = max(4, int(memory_limit * 0.20) // expert_bytes)
+    if profile == "performance":
+        cache_size = safe_slots
+        eval_interval = 8
     if cache_size > safe_slots:
         if log is not None:
             log(
@@ -201,8 +246,9 @@ def load_model_with_freetoken_cache(
                 f"reason=memory_budget"
             )
         cache_size = safe_slots
+    shard_pool = _ShardPool(mx, shard_cache_size)
     cache = MLXOffloadMoeCache(
-        banks, num_experts, cache_size, _make_materializer(mx), log=log
+        banks, num_experts, cache_size, _make_materializer(mx, shard_pool), log=log
     )
     for layer_id, layer in enumerate(model.layers):
         if getattr(getattr(layer, "mlp", None), "switch_mlp", None) is None:
@@ -210,24 +256,28 @@ def load_model_with_freetoken_cache(
         # Detach the stacked expert modules from the model parameter tree. Dense
         # weights are evaluated normally; expert rows are evaluated only on miss.
         layer.mlp.switch_mlp = _make_cached_switch(
-            mx, nn, swiglu, cache, layer_id, memory_limit
+            mx, nn, swiglu, cache, layer_id, memory_limit, eval_interval
         )
     model.load_weights(list(dense_weights.items()), strict=False)
     model.eval()
     mx.eval(model.parameters())
     tokenizer = load_tokenizer(model_path, eos_token_ids=config.get("eos_token_id"))
-    return mx, stream_generate, model, tokenizer, cache, memory_limit
+    return mx, stream_generate, model, tokenizer, cache, memory_limit, shard_pool
 
 
 def run(args: argparse.Namespace) -> int:
     if args.batch_size != 1:
         raise ValueError("the first MLX backend supports only --batch-size 1")
-    mx, stream_generate, model, tokenizer, cache, memory_limit = load_model_with_freetoken_cache(
+    (mx, stream_generate, model, tokenizer, cache,
+     memory_limit, shard_pool) = load_model_with_freetoken_cache(
         args.model,
         args.moe_cache_size,
         verbose=not args.quiet_cache,
         memory_limit_gb=args.memory_limit_gb,
         allocator_cache_mb=args.allocator_cache_mb,
+        shard_cache_size=args.shard_cache_size,
+        eval_interval=args.eval_interval,
+        profile=args.profile,
     )
     prompt = args.prompt
     if not args.raw_prompt and getattr(tokenizer, "chat_template", None):
@@ -246,6 +296,7 @@ def run(args: argparse.Namespace) -> int:
     report = {
         "backend": "mlx",
         "model_type": SUPPORTED_MODEL_TYPE,
+        "profile": args.profile,
         "generated_tokens": generated,
         "elapsed_seconds": time.perf_counter() - started,
         "expert_cache": cache.stats(),
@@ -255,6 +306,8 @@ def run(args: argparse.Namespace) -> int:
             "allocator_cache_bytes": mx.get_cache_memory(),
             "peak_bytes": mx.get_peak_memory(),
         },
+        "shard_cache": {"capacity": shard_pool.capacity, "hits": shard_pool.hits,
+                        "opens": shard_pool.opens},
     }
     print(json.dumps(report, sort_keys=True))
     return 0
@@ -267,6 +320,10 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--prompt", default="Hello")
     parser.add_argument("--max-tokens", type=int, default=1)
     parser.add_argument("--batch-size", type=int, default=1)
+    parser.add_argument(
+        "--profile", choices=("stable", "performance"), default="stable",
+        help="stable minimizes memory; performance uses the measured safe cache/eval preset",
+    )
     parser.add_argument("--moe-cache-size", type=int, default=4)
     parser.add_argument(
         "--memory-limit-gb", type=float,
@@ -275,6 +332,14 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--allocator-cache-mb", type=int, default=256,
         help="maximum MLX free-buffer cache (default: 256 MiB)",
+    )
+    parser.add_argument(
+        "--shard-cache-size", type=int, default=1,
+        help="parsed safetensors shard mappings to retain (default: 1)",
+    )
+    parser.add_argument(
+        "--eval-interval", type=int, default=1,
+        help="experimental number of MoE layers per MLX graph evaluation",
     )
     parser.add_argument("--quiet-cache", action="store_true")
     parser.add_argument(

@@ -25,6 +25,15 @@ class MLXCliTest(unittest.TestCase):
         self.assertEqual(args.moe_cache_size, 4)
         self.assertEqual(args.allocator_cache_mb, 256)
         self.assertIsNone(args.memory_limit_gb)
+        self.assertEqual(args.profile, "stable")
+        self.assertEqual(args.shard_cache_size, 1)
+        self.assertEqual(args.eval_interval, 1)
+
+    def test_performance_profile_is_available(self):
+        args = build_parser().parse_args([
+            "--backend", "mlx", "--model", "model", "--profile", "performance",
+        ])
+        self.assertEqual(args.profile, "performance")
 
     def test_metal_oom_is_reported_without_traceback(self):
         stderr = StringIO()

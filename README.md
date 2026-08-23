@@ -74,6 +74,15 @@ By default FreeToken caps MLX at 90% of Metal's recommended working set and
 limits the allocator's free-buffer cache to 256 MiB, leaving macOS and other
 applications headroom. Use `--memory-limit-gb` to lower the cap further.
 
+For longer generations, `--profile performance` uses a benchmarked larger
+expert cache and evaluates the MLX graph every eight MoE layers. On an M4 16GB,
+Qwen1.5-MoE-A2.7B BF16 generated 32 tokens at 1.57 tok/s versus 1.43 tok/s for
+the stable profile, with identical output and a 5.84GB MLX peak:
+
+```bash
+.venv/bin/ft generate --backend mlx --model Qwen/Qwen1.5-MoE-A2.7B --prompt Hello --raw-prompt --max-tokens 32 --profile performance --quiet-cache
+```
+
 ## Citation
 
 If you use FreeToken for your research, please cite our [paper](https://arxiv.org/abs/2608.16157):

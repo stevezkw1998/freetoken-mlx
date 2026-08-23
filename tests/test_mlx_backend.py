@@ -7,7 +7,7 @@ import mlx.nn as nn
 import numpy as np
 from mlx_lm.models.activations import swiglu
 
-from freetoken.mlx_backend import _make_cached_switch
+from freetoken.mlx_backend import _ShardPool, _make_cached_switch
 from freetoken.expert_banks import ExpertBanks
 from freetoken.mlx_cache import MLXOffloadMoeCache
 
@@ -30,6 +30,31 @@ class MLXExpertComputeTest(unittest.TestCase):
         )
         self.assertEqual(actual.shape, (1, 1, 2, 2))
         np.testing.assert_allclose(np.array(actual), np.array(expected), rtol=1e-5)
+
+
+class ShardPoolTest(unittest.TestCase):
+    def test_selected_array_is_removed_from_retained_mapping(self):
+        first = object()
+        second = object()
+
+        class FakeMX:
+            calls = 0
+
+            @classmethod
+            def load(cls, path):
+                cls.calls += 1
+                return {"first": first, "second": second}
+
+        pool = _ShardPool(FakeMX, capacity=1)
+        self.assertIs(pool.take("shard", "first"), first)
+        self.assertNotIn("first", pool._mappings["shard"])
+        self.assertIs(pool.take("shard", "second"), second)
+        self.assertEqual((pool.opens, pool.hits, FakeMX.calls), (1, 1, 1))
+
+        # A consumed key requires a fresh parse instead of being kept alive by
+        # the shard pool after the expert cache releases it.
+        self.assertIs(pool.take("shard", "first"), first)
+        self.assertEqual((pool.opens, FakeMX.calls), (2, 2))
 
 
 if __name__ == "__main__":
