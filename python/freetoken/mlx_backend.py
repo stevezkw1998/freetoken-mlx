@@ -118,11 +118,103 @@ def _linear(mx, x, projection: dict[str, Any]):
     return y
 
 
+def _make_grouped_gemv(mx, swiglu, hidden_size: int, intermediate_size: int):
+    """Build a top-4 BF16 GEMV from MLX's installed Metal kernel template."""
+    mlx_root = Path(mx.__file__).parent
+    gemv_path = mlx_root / "include/mlx/backend/metal/kernels/gemv.h"
+    if not gemv_path.is_file():
+        raise RuntimeError(f"MLX GEMV template is unavailable: {gemv_path}")
+    source = gemv_path.read_text()
+    start = source.index("#define MLX_MTL_CONST")
+    end = source.index("/// Vector matrix multiplication", start)
+    header = source[start:end]
+    # GEMVKernel::run is a kernel helper in MLX. Runtime custom kernels pass
+    # these dimensions as compile-time constants, so remove entry-point buffer
+    # annotations and their constant address-space references.
+    header = header.replace("const constant int&", "const int")
+    header = header.replace("const constant float&", "const float")
+    header = re.sub(r"\s*\[\[buffer\(\d+\)\]\]", "", header)
+    header = re.sub(r"\s*\[\[threadgroup\(\d+\)\]\]", "", header)
+
+    up_grid = (intermediate_size + 15) // 16
+    down_grid = (hidden_size + 15) // 16
+    up_body = f"""
+        using G = GEMVKernel<bfloat16_t, 4, 1, 1, 32, 4, 4, false>;
+        const device bfloat16_t* matrix = gate0;
+        uint expert = threadgroup_position_in_grid.z;
+        if (expert == 1) matrix = up0;
+        else if (expert == 2) matrix = gate1;
+        else if (expert == 3) matrix = up1;
+        else if (expert == 4) matrix = gate2;
+        else if (expert == 5) matrix = up2;
+        else if (expert == 6) matrix = gate3;
+        else if (expert == 7) matrix = up3;
+        device bfloat16_t* dst = output + expert * {intermediate_size};
+        G::run(matrix, x, matrix, dst, {hidden_size}, {intermediate_size},
+            {hidden_size}, 1.0f, 0.0f, 0, nullptr,
+            threadgroup_position_in_grid, thread_position_in_threadgroup,
+            simdgroup_index_in_threadgroup, thread_index_in_simdgroup);
+    """
+    down_body = f"""
+        using G = GEMVKernel<bfloat16_t, 4, 1, 1, 32, 4, 4, false>;
+        uint expert = threadgroup_position_in_grid.z;
+        const device bfloat16_t* matrix = down0;
+        if (expert == 1) matrix = down1;
+        else if (expert == 2) matrix = down2;
+        else if (expert == 3) matrix = down3;
+        const device bfloat16_t* vector = hidden + expert * {intermediate_size};
+        device bfloat16_t* dst = output + expert * {hidden_size};
+        G::run(matrix, vector, matrix, dst, {intermediate_size}, {hidden_size},
+            {intermediate_size}, 1.0f, 0.0f, 0, nullptr,
+            threadgroup_position_in_grid, thread_position_in_threadgroup,
+            simdgroup_index_in_threadgroup, thread_index_in_simdgroup);
+    """
+    gate_up = mx.fast.metal_kernel(
+        name=f"freetoken_gate_up_4_{hidden_size}_{intermediate_size}",
+        input_names=[
+            "x", "gate0", "up0", "gate1", "up1",
+            "gate2", "up2", "gate3", "up3",
+        ],
+        output_names=["output"], source=up_body, header=header,
+    )
+    down = mx.fast.metal_kernel(
+        name=f"freetoken_down_4_{hidden_size}_{intermediate_size}",
+        input_names=["hidden", "down0", "down1", "down2", "down3"],
+        output_names=["output"], source=down_body, header=header,
+    )
+
+    def grouped(x, experts):
+        if len(experts) != 4 or any(
+            any(set(projection) != {"weight"} for projection in expert)
+            for expert in experts
+        ):
+            raise ValueError("grouped GEMV requires four BF16 weight-only experts")
+        inputs = [x]
+        for up, gate, _ in experts:
+            inputs.extend((gate["weight"], up["weight"]))
+        projected = gate_up(
+            inputs=inputs, grid=(up_grid * 32, 1, 8 * 4),
+            threadgroup=(32, 1, 4),
+            output_shapes=[(4, 2, intermediate_size)],
+            output_dtypes=[mx.bfloat16],
+        )[0]
+        hidden = swiglu(projected[:, 0, :], projected[:, 1, :])
+        output = down(
+            inputs=[hidden, *(expert[2]["weight"] for expert in experts)],
+            grid=(down_grid * 32, 1, 4 * 4), threadgroup=(32, 1, 4),
+            output_shapes=[(4, hidden_size)], output_dtypes=[mx.bfloat16],
+        )[0]
+        return output.reshape(1, 1, 4, hidden_size)
+
+    return grouped
+
+
 def _make_cached_switch(
     mx, nn, swiglu, cache: MLXOffloadMoeCache, layer_id: int, memory_limit: int,
     eval_interval: int = 1,
     lazy_materialize: bool = False,
     timing: dict[str, int] | None = None,
+    grouped_gemv=None,
 ):
     class FreeTokenMLXSwitchGLU(nn.Module):
         def __init__(self):
@@ -138,7 +230,26 @@ def _make_cached_switch(
                 timing["route_sync_ns"] += time.perf_counter_ns() - started
                 timing["layers"] += 1
             expert_ids = list(dict.fromkeys(routed))
-            output = None
+            if (
+                grouped_gemv is not None
+                and x.ndim == 3
+                and x.shape[:2] == (1, 1)
+                and len(routed) == len(expert_ids) == 4
+            ):
+                started = time.perf_counter_ns()
+                experts = [
+                    cache.ensure_expert(self._layer_id, expert_id)
+                    for expert_id in routed
+                ]
+                if timing is not None:
+                    timing["ensure_ns"] += time.perf_counter_ns() - started
+                started = time.perf_counter_ns()
+                output = grouped_gemv(x, experts)
+                if timing is not None:
+                    timing["graph_build_ns"] += time.perf_counter_ns() - started
+                expert_ids = []
+            else:
+                output = None
             for expert_id in expert_ids:
                 started = time.perf_counter_ns()
                 up, gate, down = cache.ensure_expert(self._layer_id, expert_id)
@@ -194,6 +305,7 @@ def load_model_with_freetoken_cache(
     eval_interval: int = 1,
     profile: str = "stable",
     detailed_timing: bool = False,
+    grouped_gemv: bool = False,
 ):
     (mx, nn, stream_generate, swiglu, load_tokenizer, load_config,
      Model, ModelArgs) = _mlx_imports()
@@ -286,6 +398,12 @@ def load_model_with_freetoken_cache(
         _make_materializer(mx, shard_pool, eager=profile != "performance"),
         log=log,
     )
+    grouped_expert = (
+        _make_grouped_gemv(
+            mx, swiglu, int(config["hidden_size"]),
+            int(config["moe_intermediate_size"]),
+        ) if grouped_gemv else None
+    )
     for layer_id, layer in enumerate(model.layers):
         if getattr(getattr(layer, "mlp", None), "switch_mlp", None) is None:
             raise ValueError(f"Qwen2-MoE layer {layer_id} has no switch_mlp expert bank")
@@ -295,6 +413,7 @@ def load_model_with_freetoken_cache(
             mx, nn, swiglu, cache, layer_id, memory_limit, eval_interval,
             lazy_materialize=profile == "performance",
             timing=timing,
+            grouped_gemv=grouped_expert,
         )
     model.load_weights(list(dense_weights.items()), strict=False)
     model.eval()
@@ -306,6 +425,11 @@ def load_model_with_freetoken_cache(
 def run(args: argparse.Namespace) -> int:
     if args.batch_size != 1:
         raise ValueError("the first MLX backend supports only --batch-size 1")
+    grouped_gemv = (
+        args.grouped_gemv
+        if args.grouped_gemv is not None
+        else args.profile == "performance"
+    )
     (mx, stream_generate, model, tokenizer, cache,
      memory_limit, shard_pool) = load_model_with_freetoken_cache(
         args.model,
@@ -317,6 +441,7 @@ def run(args: argparse.Namespace) -> int:
         eval_interval=args.eval_interval,
         profile=args.profile,
         detailed_timing=args.detailed_timing,
+        grouped_gemv=grouped_gemv,
     )
     prompt = args.prompt
     if not args.raw_prompt and getattr(tokenizer, "chat_template", None):
@@ -336,6 +461,7 @@ def run(args: argparse.Namespace) -> int:
         "backend": "mlx",
         "model_type": SUPPORTED_MODEL_TYPE,
         "profile": args.profile,
+        "grouped_gemv": grouped_gemv,
         "generated_tokens": generated,
         "elapsed_seconds": time.perf_counter() - started,
         "expert_cache": cache.stats(),
@@ -389,6 +515,10 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--detailed-timing", action="store_true",
         help="report lightweight MLX expert-path timings without adding synchronization",
+    )
+    parser.add_argument(
+        "--grouped-gemv", action=argparse.BooleanOptionalAction, default=None,
+        help="MLX-template top-4 BF16 grouped GEMV (default: performance profile)",
     )
     parser.add_argument(
         "--raw-prompt", action="store_true",

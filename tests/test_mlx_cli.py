@@ -29,12 +29,19 @@ class MLXCliTest(unittest.TestCase):
         self.assertEqual(args.shard_cache_size, 1)
         self.assertEqual(args.eval_interval, 1)
         self.assertFalse(args.detailed_timing)
+        self.assertIsNone(args.grouped_gemv)
 
     def test_performance_profile_is_available(self):
         args = build_parser().parse_args([
             "--backend", "mlx", "--model", "model", "--profile", "performance",
         ])
         self.assertEqual(args.profile, "performance")
+        self.assertIsNone(args.grouped_gemv)
+        disabled = build_parser().parse_args([
+            "--backend", "mlx", "--model", "model", "--profile", "performance",
+            "--no-grouped-gemv",
+        ])
+        self.assertFalse(disabled.grouped_gemv)
 
     def test_metal_oom_is_reported_without_traceback(self):
         stderr = StringIO()

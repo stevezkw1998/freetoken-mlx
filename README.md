@@ -75,10 +75,12 @@ limits the allocator's free-buffer cache to 256 MiB, leaving macOS and other
 applications headroom. Use `--memory-limit-gb` to lower the cap further.
 
 For longer generations, `--profile performance` uses a benchmarked larger
-expert cache, evaluates the MLX graph every eight MoE layers, and lets decode
-materialize expert weights in that bounded graph. On an M4 16GB,
-Qwen1.5-MoE-A2.7B BF16 generated 32 tokens at 1.78 tok/s versus 1.43 tok/s for
-the stable profile, with identical output and a 5.83GB MLX peak:
+expert cache, evaluates the MLX graph every eight MoE layers, lets decode
+materialize expert weights in that bounded graph, and dispatches the selected
+top-4 experts through MLX's installed BF16 GEMV template. On an M4 16GB,
+Qwen1.5-MoE-A2.7B BF16 generated 32 tokens at 1.87 tok/s versus 1.43 tok/s for
+the stable profile, with identical output and a 5.83GB MLX peak. Pass
+`--no-grouped-gemv` to use the portable per-expert matmul path for comparison:
 
 ```bash
 .venv/bin/ft generate --backend mlx --model Qwen/Qwen1.5-MoE-A2.7B --prompt Hello --raw-prompt --max-tokens 32 --profile performance --quiet-cache
