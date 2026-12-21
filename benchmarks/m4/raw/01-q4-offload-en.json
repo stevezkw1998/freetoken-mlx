@@ -1,0 +1,127 @@
+{
+  "commit": "99c3aeb9413bad258585b7ef144a6a4b69854bda",
+  "group": "q4",
+  "hardware": {
+    "arch": "arm64",
+    "build": "25G83",
+    "chip": "Apple M4",
+    "macos": "26.6.2",
+    "memory_bytes": 17179869184
+  },
+  "mode": "offload",
+  "model": {
+    "checkpoint_bytes": 8501948780,
+    "config_dtype": "bfloat16",
+    "dense_bytes": 1493175296,
+    "experts": 1440,
+    "files_sha256": {
+      "added_tokens.json": "6a475432c61f8d6154d10d28c37671a36e5717daf3d15002a988968fee54a500",
+      "config.json": "e22ad6fd47196297fa32adbc341b8c98c13822bcdf671bb272b9fc1974ce90cc",
+      "merges.txt": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+      "model.safetensors.index.json": "34059a031ecd691007debc0d9418c1b7f89d4d351641b761cfb0c413ba03b9e6",
+      "special_tokens_map.json": "daf48284de8f4779b1dbf20963a68180002fba2a34a5da72292380c5d9fb6af2",
+      "tokenizer.json": "f7c9b2dba4a296b1aa76c16a34b8225c0c118978400d4bb66bff0902d702f5b8",
+      "tokenizer_config.json": "fb7a9aad08c87a3e8a90fa7557e8039f0a122d90b07afed374bd825928c42510",
+      "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+    },
+    "quantization": {
+      "bits": 4,
+      "group_size": 64
+    },
+    "repo": "mlx-community/Qwen1.5-MoE-A2.7B-4bit",
+    "revision": "11aaad5b454a361ae33f19fb47b72bc74b3c3b55",
+    "shards": [
+      {
+        "bytes": 5369546977,
+        "file": "model-00001-of-00002.safetensors",
+        "hf_blob_id": "6c761190d7da1d1bc3528d4a4a69d1cdca18d07a3e023ae54a622fa4530daeac"
+      },
+      {
+        "bytes": 3132401803,
+        "file": "model-00002-of-00002.safetensors",
+        "hf_blob_id": "5c524b4b732840f2f406e137f5ee37b621f901bfcbd27b8acc8fc4c7ed30d7ef"
+      }
+    ]
+  },
+  "packages": {
+    "freetoken": "0.1.2",
+    "huggingface-hub": "1.28.0",
+    "mlx": "0.32.1",
+    "mlx-lm": "0.31.3",
+    "mlx-metal": "0.32.1",
+    "numpy": "2.4.6",
+    "safetensors": "0.8.0",
+    "tokenizers": "0.22.2",
+    "transformers": "5.15.1"
+  },
+  "preflight": {
+    "budget_bytes": 3693671874,
+    "readings": {
+      "free_pct": 34,
+      "pressure": 2,
+      "swap_used_mib": 4555.31
+    },
+    "reason": null,
+    "required_bytes": 2447799193
+  },
+  "prompt": "en",
+  "prompt_sha256": "984987bcc4b7c7c69e67aa2c32f02204252f05b661ec7be13219e5c7c0922088",
+  "python": "3.12.13",
+  "schema": 1,
+  "settings": {
+    "allocator_mib": 256,
+    "batch": 1,
+    "eos": "ignore and count",
+    "expert_mib": 256,
+    "headroom_gib": 2,
+    "kv_size": 512,
+    "memory_gib": 10,
+    "prefill": 2048,
+    "profile": "performance",
+    "sampler": "greedy argmax",
+    "seed": 42,
+    "serialization": "raw UTF-8, add_special_tokens=False",
+    "timeout_s": 180,
+    "tokens": 32
+  },
+  "sources_sha256": {
+    "guard.py": "301c01e98496db5a20b78c25bd01049ab047a999dc8fa4a59ae97f9e7ae0d198",
+    "mlx_backend.py": "03322c8a2d13c537be819ae3dde3f6bea0b2d24ed525e53bde95833c6139697d",
+    "mlx_cache.py": "4a6776e59bfe8abe2c8ae1249ff37b8a14e74b35db54f0fef6a6969fadd72875",
+    "prompts.json": "719e867514265728008ecbba2cb852d8e3da611196ccaa5fa1ec8d5768d0a31f",
+    "protocol.py": "7f7344da624f36288bc5d5439251a55ef413e8e0e66b99592a7f3c432721f134",
+    "run.py": "859224055a7defaabb7bf0a14b09dd36cf5a4318374c95b622362f64c80e7ebc",
+    "worker.py": "4c8183b725720142a9ff236d17fbe5e9bc105958577eb61da59bc6968f2f565f"
+  },
+  "started_utc": "2026-12-21T04:50:05.394783+00:00",
+  "status": "pressure",
+  "trial": {
+    "after": {
+      "free_pct": 35,
+      "pressure": 2,
+      "swap_used_mib": 5639.12
+    },
+    "before": {
+      "free_pct": 34,
+      "pressure": 2,
+      "swap_used_mib": 4555.31
+    },
+    "elapsed_s": 2.4360888749979495,
+    "events": [
+      {
+        "event": "start",
+        "group": "q4",
+        "mode": "offload",
+        "prompt": "en"
+      }
+    ],
+    "max_pressure": 4,
+    "max_swap_growth_mib": 967.88,
+    "min_free_pct": 26,
+    "oom_evidence": null,
+    "returncode": -15,
+    "sampled_peak_rss_bytes": 723025920,
+    "signal": 15,
+    "stop_reason": "pressure"
+  }
+}

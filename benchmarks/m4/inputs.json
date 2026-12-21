@@ -1,0 +1,256 @@
+{
+  "check": "offline tokenizer.json only",
+  "settings": {
+    "allocator_mib": 256,
+    "batch": 1,
+    "eos": "ignore and count",
+    "expert_mib": 256,
+    "headroom_gib": 2,
+    "kv_size": 512,
+    "memory_gib": 10,
+    "prefill": 2048,
+    "profile": "performance",
+    "sampler": "greedy argmax",
+    "seed": 42,
+    "serialization": "raw UTF-8, add_special_tokens=False",
+    "timeout_s": 180,
+    "tokens": 32
+  },
+  "snapshots": {
+    "bf16": {
+      "model": {
+        "checkpoint_bytes": 28632144944,
+        "config_dtype": "bfloat16",
+        "dense_bytes": 3717402624,
+        "experts": 1440,
+        "files_sha256": {
+          "config.json": "d0b1cd8f35beccb75211c06940da3274ea986363792ab0ececb60d4ec03dd8c6",
+          "configuration.json": "ab2de9d4e89491b006a99106908418797762e736d95c9f96ab1a8d376f73c458",
+          "generation_config.json": "c5b514da80320749cd57c739c26ddfe44834976109739779a477b60ccde29fb2",
+          "merges.txt": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
+          "tokenizer.json": "f7c9b2dba4a296b1aa76c16a34b8225c0c118978400d4bb66bff0902d702f5b8",
+          "tokenizer_config.json": "d30087dd5f3fe386f6d6c029a449798f118ff0afde8824c4d618eb9523d931e6",
+          "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+        },
+        "quantization": null,
+        "repo": "Qwen/Qwen1.5-MoE-A2.7B",
+        "revision": "1a758c50ecb6350748b9ce0a99d2352fd9fc11c9",
+        "shards": [
+          {
+            "bytes": 3999614664,
+            "file": "model-00001-of-00008.safetensors",
+            "hf_blob_id": "44f12f5b3d4e8eebeb55fa733e9dbbd7e119c9bf1502251638223e0dc2a926f0"
+          },
+          {
+            "bytes": 3999385424,
+            "file": "model-00002-of-00008.safetensors",
+            "hf_blob_id": "20a99873170c32cd91b489a10ab9408ca73d3f20cf5f57370cf31699aaf2d266"
+          },
+          {
+            "bytes": 3988628968,
+            "file": "model-00003-of-00008.safetensors",
+            "hf_blob_id": "e0b7cd920fc98f99e1d83ea856e73f451029ed16dba7ff83b4b839e77ba2d229"
+          },
+          {
+            "bytes": 3999386088,
+            "file": "model-00004-of-00008.safetensors",
+            "hf_blob_id": "e2be2af186e5c042e2246947d13640df5bd4ed59512932573996aca155b8e9a9"
+          },
+          {
+            "bytes": 3988629648,
+            "file": "model-00005-of-00008.safetensors",
+            "hf_blob_id": "3b75e01d4df9de74823e146a2c1e8826c80f838dcc7d1bd3bf376b68b8a527da"
+          },
+          {
+            "bytes": 3999386104,
+            "file": "model-00006-of-00008.safetensors",
+            "hf_blob_id": "c2fc223a88189b3950a4b737fe4c75ae40f792f2e7b30df159afe3cf392589d3"
+          },
+          {
+            "bytes": 3988629648,
+            "file": "model-00007-of-00008.safetensors",
+            "hf_blob_id": "88b206c85ee08b9704d2ddb5dcf15b91e5d750884c767c29a93fc91781cb7267"
+          },
+          {
+            "bytes": 668484400,
+            "file": "model-00008-of-00008.safetensors",
+            "hf_blob_id": "996c5057f123db509d3c40c97d6e65dac35eb9ffc71f3ac324a0a531da43e112"
+          }
+        ]
+      },
+      "prompts": {
+        "code": {
+          "prompt_ids": [
+            750,
+            1760,
+            18981,
+            7235,
+            25,
+            607,
+            8,
+            1464,
+            6451,
+            17303,
+            11,
+            526,
+            10343,
+            262,
+            14579,
+            284,
+            5613,
+            262,
+            369,
+            3409,
+            304,
+            1467,
+            5289,
+            3932,
+            260
+          ],
+          "prompt_ids_sha256": "fd5d64b75b7c8f89143152103a863c402754f544902c6a3b9f2d851967d20acb",
+          "prompt_sha256": "dccc4a3b8b7cf7127a70a9d5b99709a92d01dc516752d3eb64ce85ee80c05222"
+        },
+        "en": {
+          "prompt_ids": [
+            1655,
+            38393,
+            11,
+            279,
+            326,
+            57909,
+            53416,
+            8930,
+            279,
+            1487,
+            2190,
+            323,
+            6139
+          ],
+          "prompt_ids_sha256": "6a9e8497200ed3f95079d498af34a637893fa630f5b3ade0e3b21f9d61224849",
+          "prompt_sha256": "984987bcc4b7c7c69e67aa2c32f02204252f05b661ec7be13219e5c7c0922088"
+        },
+        "zh": {
+          "prompt_ids": [
+            109131,
+            3837,
+            100183,
+            101105,
+            95457,
+            117226,
+            8903,
+            77128,
+            3837,
+            111435
+          ],
+          "prompt_ids_sha256": "b6e16ee4b332a8dc92ded449fabe4a2da8229aa70270fa17099cbcfed19a776b",
+          "prompt_sha256": "36b14af44cca8f9e5eed6661819b2bf0e3e63e9bc44389afad5ee4de2c89de44"
+        }
+      }
+    },
+    "q4": {
+      "model": {
+        "checkpoint_bytes": 8501948780,
+        "config_dtype": "bfloat16",
+        "dense_bytes": 1493175296,
+        "experts": 1440,
+        "files_sha256": {
+          "added_tokens.json": "6a475432c61f8d6154d10d28c37671a36e5717daf3d15002a988968fee54a500",
+          "config.json": "e22ad6fd47196297fa32adbc341b8c98c13822bcdf671bb272b9fc1974ce90cc",
+          "merges.txt": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+          "model.safetensors.index.json": "34059a031ecd691007debc0d9418c1b7f89d4d351641b761cfb0c413ba03b9e6",
+          "special_tokens_map.json": "daf48284de8f4779b1dbf20963a68180002fba2a34a5da72292380c5d9fb6af2",
+          "tokenizer.json": "f7c9b2dba4a296b1aa76c16a34b8225c0c118978400d4bb66bff0902d702f5b8",
+          "tokenizer_config.json": "fb7a9aad08c87a3e8a90fa7557e8039f0a122d90b07afed374bd825928c42510",
+          "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+        },
+        "quantization": {
+          "bits": 4,
+          "group_size": 64
+        },
+        "repo": "mlx-community/Qwen1.5-MoE-A2.7B-4bit",
+        "revision": "11aaad5b454a361ae33f19fb47b72bc74b3c3b55",
+        "shards": [
+          {
+            "bytes": 5369546977,
+            "file": "model-00001-of-00002.safetensors",
+            "hf_blob_id": "6c761190d7da1d1bc3528d4a4a69d1cdca18d07a3e023ae54a622fa4530daeac"
+          },
+          {
+            "bytes": 3132401803,
+            "file": "model-00002-of-00002.safetensors",
+            "hf_blob_id": "5c524b4b732840f2f406e137f5ee37b621f901bfcbd27b8acc8fc4c7ed30d7ef"
+          }
+        ]
+      },
+      "prompts": {
+        "code": {
+          "prompt_ids": [
+            750,
+            1760,
+            18981,
+            7235,
+            25,
+            607,
+            8,
+            1464,
+            6451,
+            17303,
+            11,
+            526,
+            10343,
+            262,
+            14579,
+            284,
+            5613,
+            262,
+            369,
+            3409,
+            304,
+            1467,
+            5289,
+            3932,
+            260
+          ],
+          "prompt_ids_sha256": "fd5d64b75b7c8f89143152103a863c402754f544902c6a3b9f2d851967d20acb",
+          "prompt_sha256": "dccc4a3b8b7cf7127a70a9d5b99709a92d01dc516752d3eb64ce85ee80c05222"
+        },
+        "en": {
+          "prompt_ids": [
+            1655,
+            38393,
+            11,
+            279,
+            326,
+            57909,
+            53416,
+            8930,
+            279,
+            1487,
+            2190,
+            323,
+            6139
+          ],
+          "prompt_ids_sha256": "6a9e8497200ed3f95079d498af34a637893fa630f5b3ade0e3b21f9d61224849",
+          "prompt_sha256": "984987bcc4b7c7c69e67aa2c32f02204252f05b661ec7be13219e5c7c0922088"
+        },
+        "zh": {
+          "prompt_ids": [
+            109131,
+            3837,
+            100183,
+            101105,
+            95457,
+            117226,
+            8903,
+            77128,
+            3837,
+            111435
+          ],
+          "prompt_ids_sha256": "b6e16ee4b332a8dc92ded449fabe4a2da8229aa70270fa17099cbcfed19a776b",
+          "prompt_sha256": "36b14af44cca8f9e5eed6661819b2bf0e3e63e9bc44389afad5ee4de2c89de44"
+        }
+      }
+    }
+  },
+  "tokenizers": "0.22.2"
+}

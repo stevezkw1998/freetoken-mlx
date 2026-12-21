@@ -1,0 +1,414 @@
+{
+  "commit": "99c3aeb9413bad258585b7ef144a6a4b69854bda",
+  "group": "q4",
+  "hardware": {
+    "arch": "arm64",
+    "build": "25G83",
+    "chip": "Apple M4",
+    "macos": "26.6.2",
+    "memory_bytes": 17179869184
+  },
+  "mode": "offload",
+  "model": {
+    "checkpoint_bytes": 8501948780,
+    "config_dtype": "bfloat16",
+    "dense_bytes": 1493175296,
+    "experts": 1440,
+    "files_sha256": {
+      "added_tokens.json": "6a475432c61f8d6154d10d28c37671a36e5717daf3d15002a988968fee54a500",
+      "config.json": "e22ad6fd47196297fa32adbc341b8c98c13822bcdf671bb272b9fc1974ce90cc",
+      "merges.txt": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+      "model.safetensors.index.json": "34059a031ecd691007debc0d9418c1b7f89d4d351641b761cfb0c413ba03b9e6",
+      "special_tokens_map.json": "daf48284de8f4779b1dbf20963a68180002fba2a34a5da72292380c5d9fb6af2",
+      "tokenizer.json": "f7c9b2dba4a296b1aa76c16a34b8225c0c118978400d4bb66bff0902d702f5b8",
+      "tokenizer_config.json": "fb7a9aad08c87a3e8a90fa7557e8039f0a122d90b07afed374bd825928c42510",
+      "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+    },
+    "quantization": {
+      "bits": 4,
+      "group_size": 64
+    },
+    "repo": "mlx-community/Qwen1.5-MoE-A2.7B-4bit",
+    "revision": "11aaad5b454a361ae33f19fb47b72bc74b3c3b55",
+    "shards": [
+      {
+        "bytes": 5369546977,
+        "file": "model-00001-of-00002.safetensors",
+        "hf_blob_id": "6c761190d7da1d1bc3528d4a4a69d1cdca18d07a3e023ae54a622fa4530daeac"
+      },
+      {
+        "bytes": 3132401803,
+        "file": "model-00002-of-00002.safetensors",
+        "hf_blob_id": "5c524b4b732840f2f406e137f5ee37b621f901bfcbd27b8acc8fc4c7ed30d7ef"
+      }
+    ]
+  },
+  "packages": {
+    "freetoken": "0.1.2",
+    "huggingface-hub": "1.28.0",
+    "mlx": "0.32.1",
+    "mlx-lm": "0.31.3",
+    "mlx-metal": "0.32.1",
+    "numpy": "2.4.6",
+    "safetensors": "0.8.0",
+    "tokenizers": "0.22.2",
+    "transformers": "5.15.1"
+  },
+  "preflight": {
+    "budget_bytes": 7473243095,
+    "readings": {
+      "free_pct": 56,
+      "pressure": 1,
+      "swap_used_mib": 6033.44
+    },
+    "reason": null,
+    "required_bytes": 2447799193
+  },
+  "prompt": "zh",
+  "prompt_sha256": "36b14af44cca8f9e5eed6661819b2bf0e3e63e9bc44389afad5ee4de2c89de44",
+  "python": "3.12.13",
+  "schema": 1,
+  "settings": {
+    "allocator_mib": 256,
+    "batch": 1,
+    "eos": "ignore and count",
+    "expert_mib": 256,
+    "headroom_gib": 2,
+    "kv_size": 512,
+    "memory_gib": 10,
+    "prefill": 2048,
+    "profile": "performance",
+    "sampler": "greedy argmax",
+    "seed": 42,
+    "serialization": "raw UTF-8, add_special_tokens=False",
+    "timeout_s": 180,
+    "tokens": 32
+  },
+  "sources_sha256": {
+    "guard.py": "301c01e98496db5a20b78c25bd01049ab047a999dc8fa4a59ae97f9e7ae0d198",
+    "mlx_backend.py": "03322c8a2d13c537be819ae3dde3f6bea0b2d24ed525e53bde95833c6139697d",
+    "mlx_cache.py": "4a6776e59bfe8abe2c8ae1249ff37b8a14e74b35db54f0fef6a6969fadd72875",
+    "prompts.json": "719e867514265728008ecbba2cb852d8e3da611196ccaa5fa1ec8d5768d0a31f",
+    "protocol.py": "7f7344da624f36288bc5d5439251a55ef413e8e0e66b99592a7f3c432721f134",
+    "run.py": "859224055a7defaabb7bf0a14b09dd36cf5a4318374c95b622362f64c80e7ebc",
+    "worker.py": "4c8183b725720142a9ff236d17fbe5e9bc105958577eb61da59bc6968f2f565f"
+  },
+  "started_utc": "2026-12-21T04:54:38.921182+00:00",
+  "status": "ok",
+  "trial": {
+    "after": {
+      "free_pct": 44,
+      "pressure": 2,
+      "swap_used_mib": 6112.88
+    },
+    "before": {
+      "free_pct": 56,
+      "pressure": 1,
+      "swap_used_mib": 6033.44
+    },
+    "elapsed_s": 10.425347541997326,
+    "events": [
+      {
+        "event": "start",
+        "group": "q4",
+        "mode": "offload",
+        "prompt": "zh"
+      },
+      {
+        "async_overlap": true,
+        "backend": {
+          "cache_policy": "slru",
+          "expert_bytes": 4866048,
+          "expert_quantization": {
+            "bits": 4,
+            "group_size": 64,
+            "mode": "affine"
+          },
+          "grouped_gemv": false
+        },
+        "eval_interval": 8,
+        "event": "loaded",
+        "initial_capacity": 55,
+        "load_s": 0.987368958,
+        "peak_mlx_bytes": 1493291144,
+        "shard_capacity": 2
+      },
+      {
+        "eos_ids": [
+          151643
+        ],
+        "event": "input",
+        "prompt_ids": [
+          109131,
+          3837,
+          100183,
+          101105,
+          95457,
+          117226,
+          8903,
+          77128,
+          3837,
+          111435
+        ],
+        "prompt_ids_sha256": "b6e16ee4b332a8dc92ded449fabe4a2da8229aa70270fa17099cbcfed19a776b",
+        "prompt_sha256": "36b14af44cca8f9e5eed6661819b2bf0e3e63e9bc44389afad5ee4de2c89de44"
+      },
+      {
+        "event": "token",
+        "offset_ns": 2391300125,
+        "token_id": 99593
+      },
+      {
+        "event": "first",
+        "ttft_s": 2.391300125
+      },
+      {
+        "event": "token",
+        "offset_ns": 2534919625,
+        "token_id": 37474
+      },
+      {
+        "event": "token",
+        "offset_ns": 2712896166,
+        "token_id": 57443
+      },
+      {
+        "event": "token",
+        "offset_ns": 2911083583,
+        "token_id": 36987
+      },
+      {
+        "event": "token",
+        "offset_ns": 3080981125,
+        "token_id": 100644
+      },
+      {
+        "event": "token",
+        "offset_ns": 3230125166,
+        "token_id": 3837
+      },
+      {
+        "event": "token",
+        "offset_ns": 3397061041,
+        "token_id": 35946
+      },
+      {
+        "event": "token",
+        "offset_ns": 3600365416,
+        "token_id": 104020
+      },
+      {
+        "event": "token",
+        "offset_ns": 3804434791,
+        "token_id": 105236
+      },
+      {
+        "event": "token",
+        "offset_ns": 3980144583,
+        "token_id": 100005
+      },
+      {
+        "event": "token",
+        "offset_ns": 4182959583,
+        "token_id": 102294
+      },
+      {
+        "event": "token",
+        "offset_ns": 4335813958,
+        "token_id": 3837
+      },
+      {
+        "event": "token",
+        "offset_ns": 4518605875,
+        "token_id": 99787
+      },
+      {
+        "event": "token",
+        "offset_ns": 4702472041,
+        "token_id": 99593
+      },
+      {
+        "event": "token",
+        "offset_ns": 4855699833,
+        "token_id": 13072
+      },
+      {
+        "event": "token",
+        "offset_ns": 5079492833,
+        "token_id": 100183
+      },
+      {
+        "event": "token",
+        "offset_ns": 5240996000,
+        "token_id": 101105
+      },
+      {
+        "event": "token",
+        "offset_ns": 5447488750,
+        "token_id": 95457
+      },
+      {
+        "event": "token",
+        "offset_ns": 5634259791,
+        "token_id": 3837
+      },
+      {
+        "event": "token",
+        "offset_ns": 5835449625,
+        "token_id": 106446
+      },
+      {
+        "event": "token",
+        "offset_ns": 5980202291,
+        "token_id": 99164
+      },
+      {
+        "event": "token",
+        "offset_ns": 6198204583,
+        "token_id": 109071
+      },
+      {
+        "event": "token",
+        "offset_ns": 6353320375,
+        "token_id": 110888
+      },
+      {
+        "event": "token",
+        "offset_ns": 6556973958,
+        "token_id": 3837
+      },
+      {
+        "event": "token",
+        "offset_ns": 6709320041,
+        "token_id": 17714
+      },
+      {
+        "event": "token",
+        "offset_ns": 6908731166,
+        "token_id": 110396
+      },
+      {
+        "event": "token",
+        "offset_ns": 7056839166,
+        "token_id": 9370
+      },
+      {
+        "event": "token",
+        "offset_ns": 7238240833,
+        "token_id": 118515
+      },
+      {
+        "event": "token",
+        "offset_ns": 7405695375,
+        "token_id": 106989
+      },
+      {
+        "event": "token",
+        "offset_ns": 7623983958,
+        "token_id": 100696
+      },
+      {
+        "event": "token",
+        "offset_ns": 7815926125,
+        "token_id": 32945
+      },
+      {
+        "event": "token",
+        "offset_ns": 7954721708,
+        "token_id": 198
+      },
+      {
+        "cache": {
+          "capacity": 55,
+          "evictions": 3682,
+          "hits": 0,
+          "loads": 3737,
+          "misses": 3737,
+          "resident": 55
+        },
+        "event": "done",
+        "generated_tokens": 32,
+        "offsets_ns": [
+          2391300125,
+          2534919625,
+          2712896166,
+          2911083583,
+          3080981125,
+          3230125166,
+          3397061041,
+          3600365416,
+          3804434791,
+          3980144583,
+          4182959583,
+          4335813958,
+          4518605875,
+          4702472041,
+          4855699833,
+          5079492833,
+          5240996000,
+          5447488750,
+          5634259791,
+          5835449625,
+          5980202291,
+          6198204583,
+          6353320375,
+          6556973958,
+          6709320041,
+          6908731166,
+          7056839166,
+          7238240833,
+          7405695375,
+          7623983958,
+          7815926125,
+          7954721708
+        ],
+        "peak_mlx_bytes": 1818774076,
+        "peak_rss_bytes": 709017600,
+        "steady_tps": 5.572110532612858,
+        "token_ids": [
+          99593,
+          37474,
+          57443,
+          36987,
+          100644,
+          3837,
+          35946,
+          104020,
+          105236,
+          100005,
+          102294,
+          3837,
+          99787,
+          99593,
+          13072,
+          100183,
+          101105,
+          95457,
+          3837,
+          106446,
+          99164,
+          109071,
+          110888,
+          3837,
+          17714,
+          110396,
+          9370,
+          118515,
+          106989,
+          100696,
+          32945,
+          198
+        ],
+        "token_ids_sha256": "73eed3fcb39412ddef707151ed9e6c45c920c78fce4dd5dc3ca6d4661239c312"
+      }
+    ],
+    "max_pressure": 2,
+    "max_swap_growth_mib": 103.44,
+    "min_free_pct": 29,
+    "oom_evidence": null,
+    "returncode": 0,
+    "sampled_peak_rss_bytes": 688029696,
+    "signal": null,
+    "stop_reason": null
+  }
+}

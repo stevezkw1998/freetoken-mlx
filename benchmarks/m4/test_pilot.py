@@ -74,3 +74,60 @@ def test_fixed_length_includes_eos():
     assert events["done"]["token_ids"] == list(range(32))
     assert events["first"]["ttft_s"] == 1e-6
     assert events["done"]["steady_tps"] == 1e6
+
+
+def test_series_requires_recovery():
+    from series import ready
+
+    normal = [reading(50, 1)] * 7
+    assert ready(normal, 45)
+    assert not ready(normal[:-1], 45)
+    assert not ready(normal, 60)
+    for bad in (reading(50, 2), reading(50, 1, 65), reading(50, 1, None), reading(40, 1)):
+        assert not ready(normal[:-1] + [bad], 45)
+
+
+def test_trace_replay_and_tampering():
+    import json
+    from copy import deepcopy
+    import pytest
+    from audit import check
+    from protocol import HERE
+
+    pilot = json.loads((HERE / "raw/02-q4-offload-en.json").read_bytes())
+    assert check(pilot)
+    for key, value in (("steady_tps", 0), ("generated_tokens", 1),
+                       ("cache", {"capacity": 54, "loads": 1})):
+        altered = deepcopy(pilot)
+        altered["trial"]["events"][-1][key] = value
+        with pytest.raises(AssertionError):
+            check(altered)
+    stopped = json.loads((HERE / "raw/01-q4-offload-en.json").read_bytes())
+    assert check(stopped) is None
+    stopped["status"] = "ok"
+    with pytest.raises(AssertionError):
+        check(stopped)
+
+
+def test_archived_admission_logs():
+    import json
+    from protocol import HERE
+    from series import ready
+
+    models = json.loads((HERE / "inputs.json").read_bytes())["snapshots"]
+    for path in HERE.rglob("*.jsonl"):
+        samples = {}
+        for line in path.read_text().splitlines():
+            row = json.loads(line)
+            if "budget_checks_only" in row:
+                for label, value in row["budget_checks_only"].items():
+                    group, mode = label.split("-")
+                    check = preflight(row["readings"], models[group]["model"], mode, row["memory_bytes"])
+                    assert check == dict(value, readings=row["readings"])
+                continue
+            state = row["check"]["readings"]
+            check = preflight(state, models[row["group"]]["model"], row["mode"], 16 << 30)
+            assert check == row["check"]
+            window = samples.setdefault(row["prompt"], [])
+            window.append(state)
+            assert row["eligible"] == (not check["reason"] and ready(window, row["floor_pct"]))

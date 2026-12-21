@@ -1,0 +1,1 @@
+{"check": {"budget_bytes": 5068061409, "readings": {"free_pct": 42, "pressure": 1, "swap_used_mib": 6023.56}, "reason": "insufficient_budget", "required_bytes": 9463917131}, "eligible": false, "floor_pct": 45, "group": "q4", "mode": "resident", "prompt": "en", "utc": "2026-12-21T05:03:50.355409+00:00"}

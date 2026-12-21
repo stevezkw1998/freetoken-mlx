@@ -37,6 +37,12 @@ The default hybrid policy therefore optimizes for both speed and availability:
 
 ## Measured value
 
+For a separate [M4 pilot with raw token timings and memory logs](benchmarks/m4/README.md),
+see the English, Chinese and Python trials on the global Q4 checkpoint. Stock
+resident runs failed admission, so the pilot reports no relative speedup.
+
+### Earlier measurements
+
 Results below are from an Apple M4 with 16GB unified memory, batch size 1. They
 are reproducible measurements for the stated prompts and versions, not general
 performance guarantees.
