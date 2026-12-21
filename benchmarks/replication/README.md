@@ -34,3 +34,7 @@ The reference calls the pinned oMLX library directly, not the server/UI. `F_NOCA
 Start with the summary and any failed/aborted trial. The JSONL includes model revision, Mac hardware identifier, macOS version, run order, slot counts, token IDs, phase timing and memory counters. Review it before sharing; model checkpoints, machine-local scripts and credentials are not needed.
 
 TTFT excludes checkpoint loading; decode tok/s uses the interval between first and last tokens. Peak physical footprint is the worker's lifetime maximum and is not MLX allocator peak or system-wide RAM. We record pre-run shard residency (`mincore`), worker-attributed decode disk bytes, and swap growth. oMLX's `fetched_bytes` is logical shard traffic (not necessarily physical I/O). The file cache is observed, not forced cold or made identical; compare within the same host and keep cache-state differences in view. The fixed single-prompt replay is a small footprint/throughput check, not a model-quality benchmark or a general engine ranking.
+
+## Independent replication
+
+See the [M1 Pro results and verified raw logs](results/README.md) contributed by eatingDream.
