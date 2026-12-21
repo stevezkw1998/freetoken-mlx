@@ -1,0 +1,5 @@
+{
+  "en": "At dawn, the lighthouse keeper opened the logbook and wrote",
+  "zh": "清晨，灯塔管理员翻开日志，写下",
+  "code": "def count_words(text: str) -> dict[str, int]:\n    counts = {}\n    for word in text.split():\n        "
+}
