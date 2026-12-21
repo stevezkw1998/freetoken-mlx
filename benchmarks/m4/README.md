@@ -33,6 +33,12 @@ The cache counted **zero hits** on all three prompts. There were 3,843, 3,737
 and 4,230 misses for English, Chinese and Python respectively. These trials show generation under a small
 cache budget. They provide no evidence of a cache-hit benefit.
 
+[Download the trial-level CSV](results.csv). It includes the four launched
+Q4 offload trials, including the pressure stop. Blank cells mean the metric
+was not recorded. Control paths rejected before launch are documented below
+and are not counted as trials in the CSV. Memory columns use bytes for worker
+metrics and MiB for system swap.
+
 ### Controls and limits
 
 The [BF16 stock](bf16-stock.jsonl), [Q4 stock](q4-stock.jsonl) and

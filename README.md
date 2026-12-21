@@ -8,7 +8,25 @@ designed for Apple Silicon users whose Qwen MoE checkpoint does not fit safely
 in resident MLX memory.
 
 [Quick start](#quick-start) · [16GB M4 pilot](benchmarks/m4/README.md) ·
-[Performance tuning guide](docs/MLX_PERFORMANCE_TUNING_GUIDE.md)
+[Performance tuning guide](docs/MLX_PERFORMANCE_TUNING_GUIDE.md) ·
+[Benchmark CSV](benchmarks/m4/results.csv) · [Cite this release](CITATION.cff)
+
+### Reproduce the published M4 pilot
+
+Audit the shipped traces without MLX, model weights, or an Apple GPU. From a
+fresh checkout, with Python 3.10+:
+
+```sh
+git clone --depth 1 --branch m4-pilot-v1 https://github.com/stevezkw1998/freetoken-mlx.git
+cd freetoken-mlx
+python3 benchmarks/m4/audit.py
+```
+
+This checks the recorded inputs, token timings, and cache capacities; it does
+not run new inference. To rerun on Apple Silicon, follow the [pinned setup and
+guarded run commands](benchmarks/m4/README.md#replay). The pilot completed three
+Q4 offload runs and stopped one for system pressure. No stock process ran,
+so the pilot does not measure a speedup.
 
 > [!IMPORTANT]
 > FreeToken-MLX is an independently maintained research fork of

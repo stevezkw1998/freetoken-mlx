@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this software or the published M4 pilot as a baseline, cite this versioned benchmark release."
+title: "FreeToken-MLX: 16 GiB Apple M4 Q4 Offload Pilot"
+type: software
+authors:
+  - name: "stevezkw1998"
+version: m4-pilot-v1
+date-released: 2026-12-21
+url: https://github.com/stevezkw1998/freetoken-mlx/releases/tag/m4-pilot-v1
+repository-code: https://github.com/stevezkw1998/freetoken-mlx
+license: Apache-2.0
+keywords:
+  - Apple Silicon
+  - MLX
+  - MoE expert offloading
+  - reproducible benchmark

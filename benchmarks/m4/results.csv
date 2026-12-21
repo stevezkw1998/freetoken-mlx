@@ -1,0 +1,5 @@
+trial,status,model_repository,model_revision,prompt,mode,generated_tokens,load_s,ttft_s,post_first_token_tps,peak_mlx_bytes,peak_worker_rss_bytes,expert_cache_slots,expert_cache_hits,system_swap_before_mib,system_swap_after_mib,raw_log
+01-q4-offload-en,pressure,mlx-community/Qwen1.5-MoE-A2.7B-4bit,11aaad5b454a361ae33f19fb47b72bc74b3c3b55,en,offload,0,,,,,,,,4555.31,5639.12,raw/01-q4-offload-en.json
+02-q4-offload-en,ok,mlx-community/Qwen1.5-MoE-A2.7B-4bit,11aaad5b454a361ae33f19fb47b72bc74b3c3b55,en,offload,32,1.136406042,3.65614475,6.332228864817227,1818675784,540590080,55,0,5495.12,6169.44,raw/02-q4-offload-en.json
+q4-offload-code,ok,mlx-community/Qwen1.5-MoE-A2.7B-4bit,11aaad5b454a361ae33f19fb47b72bc74b3c3b55,code,offload,32,0.979463375,4.477548042,5.293527298530651,1857996046,719077376,55,0,6056.81,6607.56,raw/q4-offload-code.json
+q4-offload-zh,ok,mlx-community/Qwen1.5-MoE-A2.7B-4bit,11aaad5b454a361ae33f19fb47b72bc74b3c3b55,zh,offload,32,0.987368958,2.391300125,5.572110532612858,1818774076,709017600,55,0,6033.44,6112.88,raw/q4-offload-zh.json
