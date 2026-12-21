@@ -9,7 +9,8 @@ in resident MLX memory.
 
 [Quick start](#quick-start) · [16GB M4 pilot](benchmarks/m4/README.md) ·
 [Performance tuning guide](docs/MLX_PERFORMANCE_TUNING_GUIDE.md) ·
-[Benchmark CSV](benchmarks/m4/results.csv) · [Cite this release](CITATION.cff)
+[Benchmark CSV](benchmarks/m4/results.csv) ·
+[Independent M1 Pro replication](#independent-m1-pro-replication) · [Cite this release](CITATION.cff)
 
 ### Reproduce the published M4 pilot
 
@@ -65,6 +66,26 @@ The default hybrid policy therefore optimizes for both speed and availability:
 For a separate [M4 pilot with raw token timings and memory logs](benchmarks/m4/README.md),
 see the English, Chinese and Python trials on the global Q4 checkpoint. Stock
 resident runs failed admission, so the pilot reports no relative speedup.
+
+### Independent M1 Pro replication
+
+On a 16 GiB M1 Pro, [eatingDream](https://github.com/jundot/omlx/discussions/5990#discussioncomment-20605969)
+independently reproduced the lower memory footprint of the 55-slot cache.
+Using the same Qwen1.5-MoE-A2.7B Q4 checkpoint, one English prompt and a fixed
+32-token replay, reducing FreeToken from 192 to 55 global expert-cache slots
+gave the following medians (three runs per configuration on each Mac):
+
+| 16 GiB Mac | Peak process footprint, 192 → 55 | Decode rate, 192 → 55 |
+| --- | ---: | ---: |
+| M4 (project run) | 2.565 → 1.976 GiB (−23.0%) | 7.487 → 7.485 tok/s |
+| M1 Pro (independent run) | 2.645 → 1.987 GiB (−24.9%) | 9.456 → 9.246 tok/s |
+
+These are within-device comparisons on one fixed replay, not measurements of
+generation quality or general speedup. Peak process footprint is not total
+system RAM or the MLX allocator peak.
+
+[Reproduce the replay](https://github.com/stevezkw1998/freetoken-mlx/tree/522573626f12215bcc2e6f75c8e69263e4179081/benchmarks/replication) ·
+[Results, oMLX reference and checksummed M1 Pro logs](https://github.com/stevezkw1998/freetoken-mlx/tree/522573626f12215bcc2e6f75c8e69263e4179081/benchmarks/replication/results)
 
 ### Earlier measurements
 
