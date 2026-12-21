@@ -1,7 +1,14 @@
 # FreeToken-MLX
 
-**A real FreeToken expert-cache/offload backend for Apple Silicon, with MLX
-executing only the selected Qwen MoE experts.**
+**Run Qwen1.5-MoE on a 16GB Apple Silicon Mac with MLX.** FreeToken-MLX
+supports local text generation with `Qwen/Qwen1.5-MoE-A2.7B` at batch size 1.
+In offload mode, it loads routed experts on demand, keeps dense and shared
+weights resident, and evicts cold experts from a bounded LRU cache. It is
+designed for Apple Silicon users whose Qwen MoE checkpoint does not fit safely
+in resident MLX memory.
+
+[Quick start](#quick-start) · [16GB M4 pilot](benchmarks/m4/README.md) ·
+[Performance tuning guide](docs/MLX_PERFORMANCE_TUNING_GUIDE.md)
 
 > [!IMPORTANT]
 > FreeToken-MLX is an independently maintained research fork of
@@ -62,9 +69,10 @@ cache misses by 31.4%, and raised median throughput from 3.02 to 3.16 tok/s.
 Run ranges overlapped, so this is evidence for a reliable miss-memory tradeoff
 and only a modest throughput trend, not a large or statistically conclusive gain.
 
-The main value is not a claim that offload always beats native MLX. It is a
-Pareto improvement: retain native speed when residency is safe, and keep models
-usable through bounded FreeToken offload when native MLX would fail.
+The evidence supports a practical tradeoff. Retain native MLX when residency is
+safe, and keep the model usable through bounded FreeToken offload when native
+MLX would fail. Offload performance depends on cache size, memory pressure, and
+the prompt, so these measurements are not general speedup guarantees.
 
 See the [performance tuning and failure guide](docs/MLX_PERFORMANCE_TUNING_GUIDE.md)
 for the controlled methodology, accepted optimizations, rejected experiments,
