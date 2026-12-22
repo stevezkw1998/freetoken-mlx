@@ -23,14 +23,14 @@ from monitor import physical, run_guarded
 from protocol import ROOT, snapshot_path
 from series import ready
 
-SETTINGS = dict(batch=1, tokens=32, kv=512, prefill=2048, seed=42, eos="ignore",
-                memory_limit_gib=10, allocator_mib=256, timeout_s=120, file_cache="OS default",
-                free_floor_pct=50, stable_samples=7, sample_interval_s=1, max_wait_samples=91)
+SETTINGS = dict(batch=1, tokens=32, kv=512, prefill=4, seed=42, eos="ignore",
+                memory_limit_gib=10, allocator_mib=32, timeout_s=120, file_cache="OS default",
+                free_floor_pct=55, stable_samples=7, sample_interval_s=1, max_wait_samples=91)
 
 
 def schedule(phase):
     if phase == "pilot":
-        return [(0, "en", b) for b in ("metal", "ft")]
+        return [(0, "en", b) for b in ("ft", "metal")]
     plan = []
     for repeat in range(2 if phase == "replay" else 1):
         for idx, key in enumerate(("en", "zh", "code")):

@@ -50,7 +50,7 @@ def decode(mx, generate, model, ids, trace, mode):
     before = physical()
     start = perf_counter_ns()
     for token, logprobs in generate(x, model, max_tokens=32, sampler=sampler,
-                                    max_kv_size=512, prefill_step_size=2048):
+                                    max_kv_size=512, prefill_step_size=4):
         offsets.append(perf_counter_ns() - start)
         tokens.append(int(token))
         scores.append(logprobs)
@@ -90,7 +90,7 @@ def run(backend, mode, prompt, source, budget):
     path = snapshot_path("q4")
     functions = metal_functions(Path(source)) if backend == "metal" else None
     mx.set_memory_limit(10 << 30)
-    mx.set_cache_limit(256 << 20)
+    mx.set_cache_limit(32 << 20)
     mx.reset_peak_memory()
     emit("loading", device="gpu")
     start = perf_counter_ns()
@@ -98,7 +98,7 @@ def run(backend, mode, prompt, source, budget):
         model, tok, cache = install_metal(mx, path, budget, load, functions)
     else:
         _, _, model, tok, cache, _, pool, info = load_model_with_freetoken_cache(
-            str(path), 55, verbose=False, memory_limit_gb=10, allocator_cache_mb=256,
+            str(path), 55, verbose=False, memory_limit_gb=10, allocator_cache_mb=32,
             profile="performance", cache_policy="auto", async_overlap=True,
             grouped_gemv=True, expert_cache_budget_bytes=budget)
         if cache.cache_size * info["expert_bytes"] != budget or pool.capacity != 2:

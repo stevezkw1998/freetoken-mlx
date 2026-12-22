@@ -124,7 +124,7 @@ def run_guarded(command: list[str], timeout_s: float) -> dict[str, Any]:
                 "supported": sys.platform == "darwin"}
     events: list[dict[str, Any]] = []
     initial_ok = (before["pressure"] == 1 and before["free_pct"] is not None and
-                  before["free_pct"] >= 50 and before["swap_used_mib"] is not None)
+                  before["free_pct"] >= 55 and before["swap_used_mib"] is not None)
     if not initial_ok:
         reason = "missing_reading" if any(before[k] is None for k in ("pressure", "free_pct", "swap_used_mib")) else "preflight_pressure"
         return _result(before, before, events=events, stop_reason=reason, returncode=None,
