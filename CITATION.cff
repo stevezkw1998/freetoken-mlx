@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use this software or the published M4 pilot as a baseline, cite this versioned benchmark release."
+message: "If you use the independent FreeToken-MLX study, cite the author manuscript below. For the M4 pilot artifact, use the versioned software citation. Please also credit the original upstream FreeToken paper where appropriate."
 title: "FreeToken-MLX: 16 GiB Apple M4 Q4 Offload Pilot"
 type: software
 authors:
@@ -14,3 +14,13 @@ keywords:
   - MLX
   - MoE expert offloading
   - reproducible benchmark
+preferred-citation:
+  type: unpublished
+  title: "FreeToken-MLX: Memory-Bounded MoE Inference on Apple Silicon"
+  authors:
+    - family-names: Zhu
+      given-names: Kewen
+  year: 2026
+  url: https://stevezkw1998.github.io/freetoken-mlx/
+  notes: "Author manuscript; arXiv submission under consideration, no public identifier assigned."
+

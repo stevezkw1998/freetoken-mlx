@@ -1,5 +1,13 @@
 # FreeToken-MLX
 
+## Research paper: FreeToken-MLX: Memory-Bounded MoE Inference on Apple Silicon
+
+**Kewen Zhu (2026)** · Author manuscript, arXiv submission under consideration.
+
+[Paper page (abstract and citation)](https://stevezkw1998.github.io/freetoken-mlx/) · [PDF (author preprint)](https://stevezkw1998.github.io/freetoken-mlx/freetoken-mlx-paper.pdf) · [BibTeX](https://stevezkw1998.github.io/freetoken-mlx/cite.bib)
+
+**Abstract.** MoE models activate few parameters per token but retain an expert pool that can exceed edge-device memory. We present FreeToken-MLX, an Apple Silicon backend inside FreeToken that preserves its cross-layer expert bank, cache, eviction, and offload path while executing selected experts with MLX. It chooses resident MLX when safe and bounded offload otherwise, and can quantize only routed experts. On one 16GB Apple M4, stock BF16 MLX failed before token one; bounded BF16 offload generated at 1.88 token/s. Expert-only Q4 reached 4.49 token/s at 7.93GB peak. Under an equal cache-byte budget, Q3 gate/up and Q4 down improved 128-token throughput by 11.1% over uniform Q4. This single-device study shows a memory–throughput Pareto path, not universal superiority over resident MLX.
+
 **Run Qwen1.5-MoE on a 16GB Apple Silicon Mac with MLX.** FreeToken-MLX
 supports local text generation with `Qwen/Qwen1.5-MoE-A2.7B` at batch size 1.
 In offload mode, it loads routed experts on demand, keeps dense and shared
@@ -324,7 +332,19 @@ budgeting, and reproducible MLX experiments.
 
 ## Citation
 
-If you use FreeToken or this research fork, please cite the upstream
+To cite this independent FreeToken-MLX study, use the author manuscript:
+
+```bibtex
+@unpublished{zhu2026freetokenmlx,
+  author = {Zhu, Kewen},
+  title = {{FreeToken-MLX}: Memory-Bounded {MoE} Inference on {Apple Silicon}},
+  year = {2026},
+  note = {Author manuscript},
+  url = {https://stevezkw1998.github.io/freetoken-mlx/}
+}
+```
+
+For the reproducibility artifact, see the [versioned benchmark citation](CITATION.cff). If you use the upstream FreeToken system, please also cite the original
 [FreeToken paper](https://arxiv.org/abs/2608.16157):
 
 ```bibtex
@@ -353,3 +373,4 @@ reused code from the following projects:
 
 [Apache License 2.0](LICENSE). FreeToken branding and upstream project materials
 remain attributable to FlashML and the FreeToken contributors.
+
