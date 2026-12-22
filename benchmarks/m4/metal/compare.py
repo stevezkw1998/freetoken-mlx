@@ -92,11 +92,27 @@ def classify(trial):
     return "ok"
 
 
+def next_attempt(folder, name):
+    """Never repeat a launched worker. Retain each refused preflight."""
+    prior = sorted(folder.glob(name + "*.json"))
+    for file in prior:
+        row = json.loads(file.read_bytes())
+        if row["status"] == "ok":
+            return None
+        if (row["status"] not in {"not_launched", "preflight_pressure"}
+                or row.get("trial", {}).get("returncode") is not None):
+            raise ValueError("a launched worker failed, review the series before starting over")
+    if len(prior) > 2:
+        raise ValueError("admission retry limit")
+    return name if not prior else f"{name}.retry{len(prior)}"
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("phase", choices=("dry-run", "pilot", "replay", "greedy"))
     parser.add_argument("--source", type=Path, required=True, help="pinned vLLM-Metal checkout")
     parser.add_argument("--out", type=Path, required=True, help="new results directory")
+    parser.add_argument("--resume", action="store_true", help="continue after a refused launch only")
     args = parser.parse_args()
     if platform.system() != "Darwin" or platform.machine() != "arm64":
         parser.error("requires Apple Silicon macOS")
@@ -107,18 +123,35 @@ def main():
         parser.error("physical counters unavailable")
     mode = "greedy" if args.phase == "greedy" else "replay"
     plan = [] if args.phase == "dry-run" else schedule(args.phase)
-    args.out.mkdir(parents=True, exist_ok=False)
-    config.update(phase=args.phase, mode=mode, plan=plan)
-    (args.out / "manifest.json").write_text(json.dumps(config, indent=2, sort_keys=True) + "\n")
+    config.update(phase=args.phase, mode=mode, plan=[list(p) for p in plan])
+    if args.resume:
+        original = json.loads((args.out / "manifest.json").read_bytes())
+        # Only the supervisor gained resume support. Require identical worker,
+        # monitor, trace, cache, engine, package, machine and schedule fields.
+        original["source_sha256"]["compare.py"] = config["source_sha256"]["compare.py"]
+        original["commit"] = config["commit"]
+        if config != original:
+            parser.error("cannot resume with changed inputs or environment")
+    else:
+        args.out.mkdir(parents=True, exist_ok=False)
+        with (args.out / "manifest.json").open("x") as f:
+            json.dump(config, f, indent=2, sort_keys=True)
+            f.write("\n")
     if args.phase == "dry-run":
         print("No inference.", config["checkpoint"], snapshot(), residency(path))
         return 0
     for index, (repeat, key, backend) in enumerate(plan):
         name = f"{index:02d}-{backend}-{key}"
+        if args.resume:
+            name = next_attempt(args.out, name)
+            if name is None:
+                continue
         print(name, "checking pressure", flush=True)
         samples, ok = admission()
         row = dict(started_utc=datetime.now(timezone.utc).isoformat(), index=index, repeat=repeat,
                    prompt=key, backend=backend, admission=samples, status="not_launched")
+        if args.resume:
+            row.update(resumed_commit=config["commit"], driver_sha256=config["source_sha256"]["compare.py"])
         if ok:
             row["pages_before"] = residency(path)
             command = [sys.executable, str(HERE / "trial.py"), backend, mode, key, str(source),

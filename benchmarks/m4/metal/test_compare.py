@@ -46,3 +46,18 @@ def test_pressure_and_measurement_contract():
     with patch.object(monitor, "snapshot", return_value=dict(pressure=2, free_pct=60, swap_used_mib=0)):
         assert monitor.run_guarded([], 1)["stop_reason"] == "preflight_pressure"
     assert classify({"returncode": -15, "stop_reason": "pressure"}) == "pressure"
+
+
+def test_retry_refusal_only(tmp_path):
+    import json
+    from compare import next_attempt
+    name = "07-ft-en"
+    assert next_attempt(tmp_path, name) == name
+    path = tmp_path / (name + ".json")
+    path.write_text(json.dumps(dict(status="preflight_pressure", trial=dict(returncode=None))))
+    assert next_attempt(tmp_path, name) == name + ".retry1"
+    path.write_text(json.dumps(dict(status="ok")))
+    assert next_attempt(tmp_path, name) is None
+    path.write_text(json.dumps(dict(status="swap_growth", trial=dict(returncode=-15))))
+    with pytest.raises(ValueError):
+        next_attempt(tmp_path, name)
