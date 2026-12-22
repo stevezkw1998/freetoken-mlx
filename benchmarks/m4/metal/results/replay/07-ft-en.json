@@ -1,0 +1,299 @@
+{
+  "admission": [
+    {
+      "free_pct": 46,
+      "pressure": 2,
+      "swap_used_mib": 839.0
+    },
+    {
+      "free_pct": 47,
+      "pressure": 2,
+      "swap_used_mib": 839.0
+    },
+    {
+      "free_pct": 47,
+      "pressure": 2,
+      "swap_used_mib": 839.0
+    },
+    {
+      "free_pct": 47,
+      "pressure": 2,
+      "swap_used_mib": 839.0
+    },
+    {
+      "free_pct": 47,
+      "pressure": 2,
+      "swap_used_mib": 839.0
+    },
+    {
+      "free_pct": 47,
+      "pressure": 2,
+      "swap_used_mib": 839.0
+    },
+    {
+      "free_pct": 48,
+      "pressure": 2,
+      "swap_used_mib": 839.0
+    },
+    {
+      "free_pct": 48,
+      "pressure": 2,
+      "swap_used_mib": 839.0
+    },
+    {
+      "free_pct": 48,
+      "pressure": 2,
+      "swap_used_mib": 839.0
+    },
+    {
+      "free_pct": 48,
+      "pressure": 2,
+      "swap_used_mib": 839.0
+    },
+    {
+      "free_pct": 48,
+      "pressure": 2,
+      "swap_used_mib": 839.0
+    },
+    {
+      "free_pct": 48,
+      "pressure": 2,
+      "swap_used_mib": 839.0
+    },
+    {
+      "free_pct": 48,
+      "pressure": 2,
+      "swap_used_mib": 839.0
+    },
+    {
+      "free_pct": 49,
+      "pressure": 2,
+      "swap_used_mib": 839.0
+    },
+    {
+      "free_pct": 49,
+      "pressure": 2,
+      "swap_used_mib": 839.0
+    },
+    {
+      "free_pct": 49,
+      "pressure": 2,
+      "swap_used_mib": 839.0
+    },
+    {
+      "free_pct": 49,
+      "pressure": 2,
+      "swap_used_mib": 839.0
+    },
+    {
+      "free_pct": 49,
+      "pressure": 2,
+      "swap_used_mib": 839.0
+    },
+    {
+      "free_pct": 49,
+      "pressure": 2,
+      "swap_used_mib": 839.0
+    },
+    {
+      "free_pct": 49,
+      "pressure": 2,
+      "swap_used_mib": 839.0
+    },
+    {
+      "free_pct": 49,
+      "pressure": 2,
+      "swap_used_mib": 839.0
+    },
+    {
+      "free_pct": 49,
+      "pressure": 2,
+      "swap_used_mib": 839.0
+    },
+    {
+      "free_pct": 49,
+      "pressure": 2,
+      "swap_used_mib": 839.0
+    },
+    {
+      "free_pct": 49,
+      "pressure": 2,
+      "swap_used_mib": 839.0
+    },
+    {
+      "free_pct": 50,
+      "pressure": 2,
+      "swap_used_mib": 839.0
+    },
+    {
+      "free_pct": 50,
+      "pressure": 2,
+      "swap_used_mib": 839.0
+    },
+    {
+      "free_pct": 50,
+      "pressure": 2,
+      "swap_used_mib": 839.0
+    },
+    {
+      "free_pct": 50,
+      "pressure": 2,
+      "swap_used_mib": 839.0
+    },
+    {
+      "free_pct": 50,
+      "pressure": 2,
+      "swap_used_mib": 839.0
+    },
+    {
+      "free_pct": 49,
+      "pressure": 2,
+      "swap_used_mib": 839.0
+    },
+    {
+      "free_pct": 50,
+      "pressure": 2,
+      "swap_used_mib": 839.0
+    },
+    {
+      "free_pct": 51,
+      "pressure": 1,
+      "swap_used_mib": 839.0
+    },
+    {
+      "free_pct": 51,
+      "pressure": 1,
+      "swap_used_mib": 839.0
+    },
+    {
+      "free_pct": 51,
+      "pressure": 1,
+      "swap_used_mib": 839.0
+    },
+    {
+      "free_pct": 53,
+      "pressure": 1,
+      "swap_used_mib": 839.0
+    },
+    {
+      "free_pct": 53,
+      "pressure": 1,
+      "swap_used_mib": 839.0
+    },
+    {
+      "free_pct": 53,
+      "pressure": 1,
+      "swap_used_mib": 839.0
+    },
+    {
+      "free_pct": 53,
+      "pressure": 1,
+      "swap_used_mib": 839.0
+    },
+    {
+      "free_pct": 53,
+      "pressure": 1,
+      "swap_used_mib": 839.0
+    },
+    {
+      "free_pct": 54,
+      "pressure": 1,
+      "swap_used_mib": 839.0
+    },
+    {
+      "free_pct": 54,
+      "pressure": 1,
+      "swap_used_mib": 839.0
+    },
+    {
+      "free_pct": 54,
+      "pressure": 1,
+      "swap_used_mib": 839.0
+    },
+    {
+      "free_pct": 55,
+      "pressure": 1,
+      "swap_used_mib": 839.0
+    },
+    {
+      "free_pct": 55,
+      "pressure": 1,
+      "swap_used_mib": 839.0
+    },
+    {
+      "free_pct": 55,
+      "pressure": 1,
+      "swap_used_mib": 839.0
+    },
+    {
+      "free_pct": 55,
+      "pressure": 1,
+      "swap_used_mib": 839.0
+    },
+    {
+      "free_pct": 55,
+      "pressure": 1,
+      "swap_used_mib": 839.0
+    },
+    {
+      "free_pct": 55,
+      "pressure": 1,
+      "swap_used_mib": 839.0
+    },
+    {
+      "free_pct": 55,
+      "pressure": 1,
+      "swap_used_mib": 839.0
+    }
+  ],
+  "backend": "ft",
+  "index": 7,
+  "pages_after": {
+    "fraction": 0.289382350617341,
+    "page_size": 16384,
+    "resident_pages": 150166,
+    "total_pages": 518919
+  },
+  "pages_before": {
+    "fraction": 0.29358339162759506,
+    "page_size": 16384,
+    "resident_pages": 152346,
+    "total_pages": 518919
+  },
+  "prompt": "en",
+  "repeat": 1,
+  "started_utc": "2026-12-22T20:26:59.873696+00:00",
+  "status": "preflight_pressure",
+  "trial": {
+    "after": {
+      "free_pct": 54,
+      "pressure": 1,
+      "swap_used_mib": 839.0
+    },
+    "before": {
+      "free_pct": 54,
+      "pressure": 1,
+      "swap_used_mib": 839.0
+    },
+    "elapsed_s": 0.005965667000054964,
+    "events": [],
+    "max_pressure": 1,
+    "max_swap_growth_mib": 0.0,
+    "min_free_pct": 54,
+    "oom_evidence": null,
+    "peak_footprint_bytes": null,
+    "returncode": null,
+    "sampled_peak_rss_bytes": null,
+    "sampling": {
+      "interval_s": 0.25,
+      "method": "proc_pid_rusage_v4",
+      "supported": true,
+      "units": "bytes",
+      "validated_offsets": {
+        "lifetime_max_phys_footprint": 240,
+        "phys_footprint": 72
+      }
+    },
+    "stop_reason": "preflight_pressure"
+  }
+}

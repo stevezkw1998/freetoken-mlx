@@ -1,0 +1,137 @@
+{
+  "admission": [
+    {
+      "free_pct": 51,
+      "pressure": 1,
+      "swap_used_mib": 0.0
+    },
+    {
+      "free_pct": 52,
+      "pressure": 1,
+      "swap_used_mib": 0.0
+    },
+    {
+      "free_pct": 53,
+      "pressure": 1,
+      "swap_used_mib": 0.0
+    },
+    {
+      "free_pct": 51,
+      "pressure": 1,
+      "swap_used_mib": 0.0
+    },
+    {
+      "free_pct": 52,
+      "pressure": 1,
+      "swap_used_mib": 0.0
+    },
+    {
+      "free_pct": 53,
+      "pressure": 1,
+      "swap_used_mib": 0.0
+    },
+    {
+      "free_pct": 51,
+      "pressure": 1,
+      "swap_used_mib": 0.0
+    }
+  ],
+  "backend": "metal",
+  "index": 0,
+  "pages_after": {
+    "fraction": 0.26695303120525554,
+    "page_size": 16384,
+    "resident_pages": 138527,
+    "total_pages": 518919
+  },
+  "pages_before": {
+    "fraction": 0.00013104164619140944,
+    "page_size": 16384,
+    "resident_pages": 68,
+    "total_pages": 518919
+  },
+  "prompt": "en",
+  "repeat": 0,
+  "started_utc": "2026-12-22T20:14:16.152073+00:00",
+  "status": "swap_growth",
+  "trial": {
+    "after": {
+      "free_pct": 43,
+      "pressure": 2,
+      "swap_used_mib": 568.31
+    },
+    "before": {
+      "free_pct": 51,
+      "pressure": 1,
+      "swap_used_mib": 0.0
+    },
+    "elapsed_s": 4.137238583999988,
+    "events": [
+      {
+        "backend": "metal",
+        "event": "start",
+        "mode": "replay",
+        "prompt": "en",
+        "stream": "stdout"
+      },
+      {
+        "device": "gpu",
+        "event": "loading",
+        "stream": "stdout"
+      },
+      {
+        "budget_bytes": 267632640,
+        "event": "loaded",
+        "load_s": 1.02719925,
+        "mlx_peak_bytes": 1493289992,
+        "physical": {
+          "diskio_bytesread": 1507966976,
+          "lifetime_peak_footprint_bytes": 1690765136,
+          "phys_footprint_bytes": 1690765136
+        },
+        "stream": "stdout"
+      },
+      {
+        "eos_ids": [
+          151643
+        ],
+        "event": "input",
+        "ids": [
+          1655,
+          38393,
+          11,
+          279,
+          326,
+          57909,
+          53416,
+          8930,
+          279,
+          1487,
+          2190,
+          323,
+          6139
+        ],
+        "ids_sha256": "6a9e8497200ed3f95079d498af34a637893fa630f5b3ade0e3b21f9d61224849",
+        "stream": "stdout"
+      }
+    ],
+    "max_pressure": 2,
+    "max_swap_growth_mib": 568.31,
+    "min_free_pct": 29,
+    "oom_evidence": null,
+    "peak_footprint_bytes": 2733705664,
+    "returncode": -15,
+    "sampled_peak_rss_bytes": 1088471040,
+    "sampling": {
+      "interval_s": 0.25,
+      "method": "proc_pid_rusage_v4",
+      "supported": true,
+      "units": "bytes",
+      "validated_offsets": {
+        "lifetime_max_phys_footprint": 240,
+        "phys_footprint": 72
+      }
+    },
+    "stop_reason": "swap_growth"
+  }
+}

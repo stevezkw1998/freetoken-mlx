@@ -112,6 +112,14 @@ The existing FreeToken source and the installed MLX packages were left unchanged
   `min_free_pct` cover live polling only. The separate post-exit reading
   can fall outside those extrema.
 
+## Separate vLLM-Metal comparison
+
+The [paired Q4 component benchmark](metal/README.md) reuses the three
+32-token traces from this pilot in a shared MLX generation loop. Five
+fixed replay pairs completed. The greedy check stopped before launch.
+The software and memory settings differ from this pilot, so keep their
+timings separate.
+
 ## Replay
 
 Use Apple Silicon macOS with sufficient free memory. This run used macOS

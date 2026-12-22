@@ -1,0 +1,506 @@
+{
+  "admission": [
+    {
+      "free_pct": 57,
+      "pressure": 1,
+      "swap_used_mib": 1071.0
+    },
+    {
+      "free_pct": 54,
+      "pressure": 1,
+      "swap_used_mib": 1063.0
+    },
+    {
+      "free_pct": 55,
+      "pressure": 1,
+      "swap_used_mib": 1055.0
+    },
+    {
+      "free_pct": 55,
+      "pressure": 1,
+      "swap_used_mib": 1055.0
+    },
+    {
+      "free_pct": 55,
+      "pressure": 1,
+      "swap_used_mib": 1055.0
+    },
+    {
+      "free_pct": 55,
+      "pressure": 1,
+      "swap_used_mib": 1055.0
+    },
+    {
+      "free_pct": 56,
+      "pressure": 1,
+      "swap_used_mib": 1055.0
+    },
+    {
+      "free_pct": 56,
+      "pressure": 1,
+      "swap_used_mib": 1055.0
+    },
+    {
+      "free_pct": 55,
+      "pressure": 1,
+      "swap_used_mib": 1055.0
+    }
+  ],
+  "backend": "ft",
+  "index": 0,
+  "pages_after": {
+    "fraction": 0.33721447856023773,
+    "page_size": 16384,
+    "resident_pages": 174987,
+    "total_pages": 518919
+  },
+  "pages_before": {
+    "fraction": 0.24558938870999134,
+    "page_size": 16384,
+    "resident_pages": 127441,
+    "total_pages": 518919
+  },
+  "prompt": "en",
+  "repeat": 0,
+  "started_utc": "2026-12-22T20:16:42.897221+00:00",
+  "status": "ok",
+  "trial": {
+    "after": {
+      "free_pct": 48,
+      "pressure": 2,
+      "swap_used_mib": 1055.0
+    },
+    "before": {
+      "free_pct": 55,
+      "pressure": 1,
+      "swap_used_mib": 1055.0
+    },
+    "elapsed_s": 8.701405208000097,
+    "events": [
+      {
+        "backend": "ft",
+        "event": "start",
+        "mode": "replay",
+        "prompt": "en",
+        "stream": "stdout"
+      },
+      {
+        "device": "gpu",
+        "event": "loading",
+        "stream": "stdout"
+      },
+      {
+        "budget_bytes": 267632640,
+        "event": "loaded",
+        "load_s": 0.811046208,
+        "mlx_peak_bytes": 1493291144,
+        "physical": {
+          "diskio_bytesread": 1564577792,
+          "lifetime_peak_footprint_bytes": 1770080128,
+          "phys_footprint_bytes": 1738835840
+        },
+        "stream": "stdout"
+      },
+      {
+        "eos_ids": [
+          151643
+        ],
+        "event": "input",
+        "ids": [
+          1655,
+          38393,
+          11,
+          279,
+          326,
+          57909,
+          53416,
+          8930,
+          279,
+          1487,
+          2190,
+          323,
+          6139
+        ],
+        "ids_sha256": "6a9e8497200ed3f95079d498af34a637893fa630f5b3ade0e3b21f9d61224849",
+        "stream": "stdout"
+      },
+      {
+        "event": "token",
+        "offset_ns": 2794371334,
+        "stream": "stdout",
+        "token_id": 11
+      },
+      {
+        "event": "token",
+        "offset_ns": 2952542500,
+        "stream": "stdout",
+        "token_id": 1036
+      },
+      {
+        "event": "token",
+        "offset_ns": 3128721125,
+        "stream": "stdout",
+        "token_id": 15364
+      },
+      {
+        "event": "token",
+        "offset_ns": 3230059667,
+        "stream": "stdout",
+        "token_id": 11
+      },
+      {
+        "event": "token",
+        "offset_ns": 3380383459,
+        "stream": "stdout",
+        "token_id": 279
+      },
+      {
+        "event": "token",
+        "offset_ns": 3572144084,
+        "stream": "stdout",
+        "token_id": 9396
+      },
+      {
+        "event": "token",
+        "offset_ns": 3744567667,
+        "stream": "stdout",
+        "token_id": 374
+      },
+      {
+        "event": "token",
+        "offset_ns": 3902822334,
+        "stream": "stdout",
+        "token_id": 19300
+      },
+      {
+        "event": "token",
+        "offset_ns": 4034285917,
+        "stream": "stdout",
+        "token_id": 11
+      },
+      {
+        "event": "token",
+        "offset_ns": 4178945084,
+        "stream": "stdout",
+        "token_id": 279
+      },
+      {
+        "event": "token",
+        "offset_ns": 4338333584,
+        "stream": "stdout",
+        "token_id": 12884
+      },
+      {
+        "event": "token",
+        "offset_ns": 4468199500,
+        "stream": "stdout",
+        "token_id": 374
+      },
+      {
+        "event": "token",
+        "offset_ns": 4602581834,
+        "stream": "stdout",
+        "token_id": 2797
+      },
+      {
+        "event": "token",
+        "offset_ns": 4706944667,
+        "stream": "stdout",
+        "token_id": 11
+      },
+      {
+        "event": "token",
+        "offset_ns": 4834348250,
+        "stream": "stdout",
+        "token_id": 323
+      },
+      {
+        "event": "token",
+        "offset_ns": 4951456167,
+        "stream": "stdout",
+        "token_id": 279
+      },
+      {
+        "event": "token",
+        "offset_ns": 5064930167,
+        "stream": "stdout",
+        "token_id": 9956
+      },
+      {
+        "event": "token",
+        "offset_ns": 5182761042,
+        "stream": "stdout",
+        "token_id": 374
+      },
+      {
+        "event": "token",
+        "offset_ns": 5301565625,
+        "stream": "stdout",
+        "token_id": 21700
+      },
+      {
+        "event": "token",
+        "offset_ns": 5426249375,
+        "stream": "stdout",
+        "token_id": 13
+      },
+      {
+        "event": "token",
+        "offset_ns": 5561431167,
+        "stream": "stdout",
+        "token_id": 576
+      },
+      {
+        "event": "token",
+        "offset_ns": 5673176375,
+        "stream": "stdout",
+        "token_id": 9396
+      },
+      {
+        "event": "token",
+        "offset_ns": 5785754250,
+        "stream": "stdout",
+        "token_id": 374
+      },
+      {
+        "event": "token",
+        "offset_ns": 5910517917,
+        "stream": "stdout",
+        "token_id": 438
+      },
+      {
+        "event": "token",
+        "offset_ns": 6030125625,
+        "stream": "stdout",
+        "token_id": 6303
+      },
+      {
+        "event": "token",
+        "offset_ns": 6156453334,
+        "stream": "stdout",
+        "token_id": 438
+      },
+      {
+        "event": "token",
+        "offset_ns": 6258472750,
+        "stream": "stdout",
+        "token_id": 279
+      },
+      {
+        "event": "token",
+        "offset_ns": 6381038584,
+        "stream": "stdout",
+        "token_id": 12884
+      },
+      {
+        "event": "token",
+        "offset_ns": 6520819834,
+        "stream": "stdout",
+        "token_id": 11
+      },
+      {
+        "event": "token",
+        "offset_ns": 6653652250,
+        "stream": "stdout",
+        "token_id": 323
+      },
+      {
+        "event": "token",
+        "offset_ns": 6757058292,
+        "stream": "stdout",
+        "token_id": 279
+      },
+      {
+        "event": "token",
+        "offset_ns": 6859382417,
+        "stream": "stdout",
+        "token_id": 12884
+      },
+      {
+        "cache": {
+          "capacity": 55,
+          "evictions": 4058,
+          "hits": 0,
+          "loads": 4113,
+          "misses": 4113,
+          "policy": "slru",
+          "resident": 55,
+          "retained_bytes": 267632640,
+          "unit": "expert"
+        },
+        "chosen_logprobs": [
+          -1.40625,
+          -0.9375,
+          -2.1484375,
+          -0.515625,
+          -1.5,
+          -2.3671875,
+          -1.4453125,
+          -1.1953125,
+          -0.9375,
+          -0.890625,
+          -1.296875,
+          -0.3125,
+          -0.921875,
+          -0.40625,
+          -0.5,
+          -0.4375,
+          -2.0078125,
+          -0.296875,
+          -1.734375,
+          -1.203125,
+          -2.3046875,
+          -2.21875,
+          -0.5625,
+          -2.25,
+          -1.296875,
+          -0.125,
+          -0.515625,
+          -0.171875,
+          -0.921875,
+          -0.328125,
+          -0.265625,
+          -1.625
+        ],
+        "decode_disk_read_bytes": 9964339200,
+        "decode_tps": 7.626055468739788,
+        "event": "done",
+        "mlx_peak_bytes": 1826931390,
+        "offsets_ns": [
+          2794371334,
+          2952542500,
+          3128721125,
+          3230059667,
+          3380383459,
+          3572144084,
+          3744567667,
+          3902822334,
+          4034285917,
+          4178945084,
+          4338333584,
+          4468199500,
+          4602581834,
+          4706944667,
+          4834348250,
+          4951456167,
+          5064930167,
+          5182761042,
+          5301565625,
+          5426249375,
+          5561431167,
+          5673176375,
+          5785754250,
+          5910517917,
+          6030125625,
+          6156453334,
+          6258472750,
+          6381038584,
+          6520819834,
+          6653652250,
+          6757058292,
+          6859382417
+        ],
+        "process_after_decode": {
+          "diskio_bytesread": 11528916992,
+          "lifetime_peak_footprint_bytes": 2131789864,
+          "phys_footprint_bytes": 2131789864
+        },
+        "process_before_decode": {
+          "diskio_bytesread": 1564577792,
+          "lifetime_peak_footprint_bytes": 1770080128,
+          "phys_footprint_bytes": 1738852224
+        },
+        "rss_peak_bytes": 1537343488,
+        "stream": "stdout",
+        "token_ids": [
+          11,
+          1036,
+          15364,
+          11,
+          279,
+          9396,
+          374,
+          19300,
+          11,
+          279,
+          12884,
+          374,
+          2797,
+          11,
+          323,
+          279,
+          9956,
+          374,
+          21700,
+          13,
+          576,
+          9396,
+          374,
+          438,
+          6303,
+          438,
+          279,
+          12884,
+          11,
+          323,
+          279,
+          12884
+        ],
+        "token_ids_sha256": "49713eafa432e22ac30d58657977a1c9271bfbaacb4e3537ce8bd904eba8ea7f",
+        "top1_ids": [
+          11,
+          1036,
+          15364,
+          11,
+          279,
+          9396,
+          374,
+          19300,
+          11,
+          279,
+          12884,
+          374,
+          2797,
+          11,
+          323,
+          279,
+          9956,
+          374,
+          21700,
+          13,
+          576,
+          9396,
+          374,
+          438,
+          6303,
+          438,
+          279,
+          12884,
+          11,
+          323,
+          279,
+          12884
+        ],
+        "ttft_s": 2.794371334
+      }
+    ],
+    "max_pressure": 2,
+    "max_swap_growth_mib": 0.0,
+    "min_free_pct": 34,
+    "oom_evidence": null,
+    "peak_footprint_bytes": 2131478568,
+    "returncode": 0,
+    "sampled_peak_rss_bytes": 1512767488,
+    "sampling": {
+      "interval_s": 0.25,
+      "method": "proc_pid_rusage_v4",
+      "supported": true,
+      "units": "bytes",
+      "validated_offsets": {
+        "lifetime_max_phys_footprint": 240,
+        "phys_footprint": 72
+      }
+    },
+    "stop_reason": null
+  }
+}

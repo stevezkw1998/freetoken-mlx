@@ -1,0 +1,768 @@
+{
+  "admission": [
+    {
+      "free_pct": 54,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 54,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 54,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 54,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 54,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 55,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 54,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 54,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 55,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 54,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 54,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 55,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 54,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 54,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 54,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 54,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 54,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 55,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 54,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 54,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 54,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 54,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 54,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 54,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 54,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 54,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 54,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 54,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 55,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 55,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 55,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 55,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 54,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 55,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 55,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 55,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 55,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 54,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 55,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 54,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 54,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 54,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 54,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 54,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 54,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 54,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 55,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 54,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 54,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 54,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 54,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 54,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 54,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 54,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 54,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 55,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 55,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 55,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 55,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 55,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 55,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    {
+      "free_pct": 55,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    }
+  ],
+  "backend": "metal",
+  "driver_sha256": "7690ddc06fddc47c3f1b3d17273c2b9ee9bd7f3c0e9d9b17db9ec1194363c1b7",
+  "index": 9,
+  "pages_after": {
+    "fraction": 0.28794089250923555,
+    "page_size": 16384,
+    "resident_pages": 149418,
+    "total_pages": 518919
+  },
+  "pages_before": {
+    "fraction": 0.0442997847448253,
+    "page_size": 16384,
+    "resident_pages": 22988,
+    "total_pages": 518919
+  },
+  "prompt": "zh",
+  "repeat": 1,
+  "resumed_commit": "ebfa060ceaa17be8a92ec7abd488b2a7cdb5ceaa",
+  "started_utc": "2026-12-22T20:38:36.642037+00:00",
+  "status": "ok",
+  "trial": {
+    "after": {
+      "free_pct": 44,
+      "pressure": 2,
+      "swap_used_mib": 783.0
+    },
+    "before": {
+      "free_pct": 55,
+      "pressure": 1,
+      "swap_used_mib": 783.0
+    },
+    "elapsed_s": 10.169427584000005,
+    "events": [
+      {
+        "backend": "metal",
+        "event": "start",
+        "mode": "replay",
+        "prompt": "zh",
+        "stream": "stdout"
+      },
+      {
+        "device": "gpu",
+        "event": "loading",
+        "stream": "stdout"
+      },
+      {
+        "budget_bytes": 267632640,
+        "event": "loaded",
+        "load_s": 0.949410583,
+        "mlx_peak_bytes": 1493289992,
+        "physical": {
+          "diskio_bytesread": 1571352576,
+          "lifetime_peak_footprint_bytes": 1690240848,
+          "phys_footprint_bytes": 1690142544
+        },
+        "stream": "stdout"
+      },
+      {
+        "eos_ids": [
+          151643
+        ],
+        "event": "input",
+        "ids": [
+          109131,
+          3837,
+          100183,
+          101105,
+          95457,
+          117226,
+          8903,
+          77128,
+          3837,
+          111435
+        ],
+        "ids_sha256": "b6e16ee4b332a8dc92ded449fabe4a2da8229aa70270fa17099cbcfed19a776b",
+        "stream": "stdout"
+      },
+      {
+        "event": "token",
+        "offset_ns": 2066704583,
+        "stream": "stdout",
+        "token_id": 99593
+      },
+      {
+        "event": "token",
+        "offset_ns": 2237214750,
+        "stream": "stdout",
+        "token_id": 37474
+      },
+      {
+        "event": "token",
+        "offset_ns": 2425490792,
+        "stream": "stdout",
+        "token_id": 57443
+      },
+      {
+        "event": "token",
+        "offset_ns": 2648989833,
+        "stream": "stdout",
+        "token_id": 36987
+      },
+      {
+        "event": "token",
+        "offset_ns": 2843011833,
+        "stream": "stdout",
+        "token_id": 100644
+      },
+      {
+        "event": "token",
+        "offset_ns": 3029143042,
+        "stream": "stdout",
+        "token_id": 3837
+      },
+      {
+        "event": "token",
+        "offset_ns": 3224681208,
+        "stream": "stdout",
+        "token_id": 35946
+      },
+      {
+        "event": "token",
+        "offset_ns": 3407772250,
+        "stream": "stdout",
+        "token_id": 104020
+      },
+      {
+        "event": "token",
+        "offset_ns": 3601574000,
+        "stream": "stdout",
+        "token_id": 105236
+      },
+      {
+        "event": "token",
+        "offset_ns": 3803292250,
+        "stream": "stdout",
+        "token_id": 100005
+      },
+      {
+        "event": "token",
+        "offset_ns": 4033453542,
+        "stream": "stdout",
+        "token_id": 102294
+      },
+      {
+        "event": "token",
+        "offset_ns": 4227181500,
+        "stream": "stdout",
+        "token_id": 3837
+      },
+      {
+        "event": "token",
+        "offset_ns": 4432278625,
+        "stream": "stdout",
+        "token_id": 99787
+      },
+      {
+        "event": "token",
+        "offset_ns": 4629434625,
+        "stream": "stdout",
+        "token_id": 99593
+      },
+      {
+        "event": "token",
+        "offset_ns": 4804248625,
+        "stream": "stdout",
+        "token_id": 13072
+      },
+      {
+        "event": "token",
+        "offset_ns": 5061134458,
+        "stream": "stdout",
+        "token_id": 100183
+      },
+      {
+        "event": "token",
+        "offset_ns": 5248713958,
+        "stream": "stdout",
+        "token_id": 101105
+      },
+      {
+        "event": "token",
+        "offset_ns": 5444041250,
+        "stream": "stdout",
+        "token_id": 95457
+      },
+      {
+        "event": "token",
+        "offset_ns": 5631402708,
+        "stream": "stdout",
+        "token_id": 3837
+      },
+      {
+        "event": "token",
+        "offset_ns": 5837680042,
+        "stream": "stdout",
+        "token_id": 106446
+      },
+      {
+        "event": "token",
+        "offset_ns": 5973858833,
+        "stream": "stdout",
+        "token_id": 99164
+      },
+      {
+        "event": "token",
+        "offset_ns": 6135346750,
+        "stream": "stdout",
+        "token_id": 109071
+      },
+      {
+        "event": "token",
+        "offset_ns": 6284578083,
+        "stream": "stdout",
+        "token_id": 110888
+      },
+      {
+        "event": "token",
+        "offset_ns": 6434414250,
+        "stream": "stdout",
+        "token_id": 3837
+      },
+      {
+        "event": "token",
+        "offset_ns": 6575326250,
+        "stream": "stdout",
+        "token_id": 17714
+      },
+      {
+        "event": "token",
+        "offset_ns": 6750025083,
+        "stream": "stdout",
+        "token_id": 110396
+      },
+      {
+        "event": "token",
+        "offset_ns": 6926266292,
+        "stream": "stdout",
+        "token_id": 9370
+      },
+      {
+        "event": "token",
+        "offset_ns": 7140452833,
+        "stream": "stdout",
+        "token_id": 118515
+      },
+      {
+        "event": "token",
+        "offset_ns": 7335805792,
+        "stream": "stdout",
+        "token_id": 106989
+      },
+      {
+        "event": "token",
+        "offset_ns": 7564135542,
+        "stream": "stdout",
+        "token_id": 100696
+      },
+      {
+        "event": "token",
+        "offset_ns": 7793265208,
+        "stream": "stdout",
+        "token_id": 32945
+      },
+      {
+        "event": "token",
+        "offset_ns": 7962828792,
+        "stream": "stdout",
+        "token_id": 198
+      },
+      {
+        "cache": {
+          "hits": 0,
+          "misses": 11664,
+          "policy": "lru",
+          "reserved_bytes": 583925760,
+          "resident": 165,
+          "retained_bytes": 267632640,
+          "unit": "projection"
+        },
+        "chosen_logprobs": [
+          -2.4453125,
+          -0.8125,
+          -0.6875,
+          -1.125,
+          -1.8125,
+          -1.09375,
+          -1.625,
+          -2.734375,
+          -1.421875,
+          -1.90625,
+          -0.375,
+          -0.46875,
+          -2.3359375,
+          -1.328125,
+          -0.125,
+          -1.015625,
+          0.0,
+          -0.53125,
+          -0.984375,
+          -1.71875,
+          -0.390625,
+          -1.390625,
+          -0.53125,
+          -0.921875,
+          -2.2890625,
+          -1.28125,
+          -0.34375,
+          -0.109375,
+          -1.046875,
+          -0.078125,
+          -1.171875,
+          -0.75
+        ],
+        "decode_disk_read_bytes": 10760708096,
+        "decode_tps": 5.257691137625761,
+        "event": "done",
+        "mlx_peak_bytes": 1845657448,
+        "offsets_ns": [
+          2066704583,
+          2237214750,
+          2425490792,
+          2648989833,
+          2843011833,
+          3029143042,
+          3224681208,
+          3407772250,
+          3601574000,
+          3803292250,
+          4033453542,
+          4227181500,
+          4432278625,
+          4629434625,
+          4804248625,
+          5061134458,
+          5248713958,
+          5444041250,
+          5631402708,
+          5837680042,
+          5973858833,
+          6135346750,
+          6284578083,
+          6434414250,
+          6575326250,
+          6750025083,
+          6926266292,
+          7140452833,
+          7335805792,
+          7564135542,
+          7793265208,
+          7962828792
+        ],
+        "process_after_decode": {
+          "diskio_bytesread": 12334239744,
+          "lifetime_peak_footprint_bytes": 2239613160,
+          "phys_footprint_bytes": 2211334424
+        },
+        "process_before_decode": {
+          "diskio_bytesread": 1573531648,
+          "lifetime_peak_footprint_bytes": 1690240848,
+          "phys_footprint_bytes": 1690158928
+        },
+        "rss_peak_bytes": 1218478080,
+        "stream": "stdout",
+        "token_ids": [
+          99593,
+          37474,
+          57443,
+          36987,
+          100644,
+          3837,
+          35946,
+          104020,
+          105236,
+          100005,
+          102294,
+          3837,
+          99787,
+          99593,
+          13072,
+          100183,
+          101105,
+          95457,
+          3837,
+          106446,
+          99164,
+          109071,
+          110888,
+          3837,
+          17714,
+          110396,
+          9370,
+          118515,
+          106989,
+          100696,
+          32945,
+          198
+        ],
+        "token_ids_sha256": "73eed3fcb39412ddef707151ed9e6c45c920c78fce4dd5dc3ca6d4661239c312",
+        "top1_ids": [
+          99593,
+          37474,
+          57443,
+          36987,
+          100644,
+          3837,
+          35946,
+          104020,
+          105236,
+          100005,
+          102294,
+          3837,
+          99787,
+          99593,
+          13072,
+          100183,
+          101105,
+          95457,
+          3837,
+          106446,
+          99164,
+          109071,
+          110888,
+          3837,
+          17714,
+          110396,
+          9370,
+          118515,
+          106989,
+          100696,
+          32945,
+          198
+        ],
+        "ttft_s": 2.066704583
+      }
+    ],
+    "max_pressure": 2,
+    "max_swap_growth_mib": 0.0,
+    "min_free_pct": 32,
+    "oom_evidence": null,
+    "peak_footprint_bytes": 2239613160,
+    "returncode": 0,
+    "sampled_peak_rss_bytes": 1193607168,
+    "sampling": {
+      "interval_s": 0.25,
+      "method": "proc_pid_rusage_v4",
+      "supported": true,
+      "units": "bytes",
+      "validated_offsets": {
+        "lifetime_max_phys_footprint": 240,
+        "phys_footprint": 72
+      }
+    },
+    "stop_reason": null
+  }
+}

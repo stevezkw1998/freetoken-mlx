@@ -1,0 +1,218 @@
+[
+  {
+    "epoch": 1797970475.5734231,
+    "free_pct": 45,
+    "pressure": 2,
+    "swap_used_mib": 568.31
+  },
+  {
+    "epoch": 1797970477.584973,
+    "free_pct": 47,
+    "pressure": 2,
+    "swap_used_mib": 568.31
+  },
+  {
+    "epoch": 1797970479.598814,
+    "free_pct": 50,
+    "pressure": 1,
+    "swap_used_mib": 568.31
+  },
+  {
+    "epoch": 1797970481.622765,
+    "free_pct": 51,
+    "pressure": 1,
+    "swap_used_mib": 568.31
+  },
+  {
+    "epoch": 1797970483.636039,
+    "free_pct": 51,
+    "pressure": 1,
+    "swap_used_mib": 568.31
+  },
+  {
+    "epoch": 1797970485.654758,
+    "free_pct": 51,
+    "pressure": 1,
+    "swap_used_mib": 568.31
+  },
+  {
+    "epoch": 1797970487.67871,
+    "free_pct": 50,
+    "pressure": 1,
+    "swap_used_mib": 568.31
+  },
+  {
+    "epoch": 1797970489.704569,
+    "free_pct": 50,
+    "pressure": 1,
+    "swap_used_mib": 568.31
+  },
+  {
+    "epoch": 1797970491.73079,
+    "free_pct": 47,
+    "pressure": 1,
+    "swap_used_mib": 568.31
+  },
+  {
+    "epoch": 1797970493.7540941,
+    "free_pct": 52,
+    "pressure": 1,
+    "swap_used_mib": 568.31
+  },
+  {
+    "epoch": 1797970495.773768,
+    "free_pct": 53,
+    "pressure": 1,
+    "swap_used_mib": 568.31
+  },
+  {
+    "epoch": 1797970497.798141,
+    "free_pct": 52,
+    "pressure": 1,
+    "swap_used_mib": 568.31
+  },
+  {
+    "epoch": 1797970499.822556,
+    "free_pct": 51,
+    "pressure": 1,
+    "swap_used_mib": 568.31
+  },
+  {
+    "epoch": 1797970501.848236,
+    "free_pct": 52,
+    "pressure": 1,
+    "swap_used_mib": 568.31
+  },
+  {
+    "epoch": 1797970503.872161,
+    "free_pct": 52,
+    "pressure": 1,
+    "swap_used_mib": 568.31
+  },
+  {
+    "epoch": 1797970505.89744,
+    "free_pct": 53,
+    "pressure": 1,
+    "swap_used_mib": 568.31
+  },
+  {
+    "epoch": 1797970507.92522,
+    "free_pct": 55,
+    "pressure": 1,
+    "swap_used_mib": 568.31
+  },
+  {
+    "epoch": 1797970509.952076,
+    "free_pct": 57,
+    "pressure": 1,
+    "swap_used_mib": 568.31
+  },
+  {
+    "epoch": 1797970511.977694,
+    "free_pct": 57,
+    "pressure": 1,
+    "swap_used_mib": 568.31
+  },
+  {
+    "epoch": 1797970514.00082,
+    "free_pct": 59,
+    "pressure": 1,
+    "swap_used_mib": 568.31
+  },
+  {
+    "epoch": 1797970516.028335,
+    "free_pct": 58,
+    "pressure": 1,
+    "swap_used_mib": 568.31
+  },
+  {
+    "epoch": 1797970518.045867,
+    "free_pct": 59,
+    "pressure": 1,
+    "swap_used_mib": 568.31
+  },
+  {
+    "epoch": 1797970520.0692322,
+    "free_pct": 60,
+    "pressure": 1,
+    "swap_used_mib": 568.31
+  },
+  {
+    "epoch": 1797970522.104513,
+    "free_pct": 59,
+    "pressure": 1,
+    "swap_used_mib": 568.31
+  },
+  {
+    "epoch": 1797970524.132851,
+    "free_pct": 59,
+    "pressure": 1,
+    "swap_used_mib": 568.31
+  },
+  {
+    "epoch": 1797970526.158127,
+    "free_pct": 61,
+    "pressure": 1,
+    "swap_used_mib": 568.31
+  },
+  {
+    "epoch": 1797970528.181605,
+    "free_pct": 59,
+    "pressure": 1,
+    "swap_used_mib": 568.31
+  },
+  {
+    "epoch": 1797970530.206563,
+    "free_pct": 59,
+    "pressure": 1,
+    "swap_used_mib": 568.31
+  },
+  {
+    "epoch": 1797970532.22542,
+    "free_pct": 59,
+    "pressure": 1,
+    "swap_used_mib": 568.31
+  },
+  {
+    "epoch": 1797970534.24809,
+    "free_pct": 59,
+    "pressure": 1,
+    "swap_used_mib": 568.31
+  },
+  {
+    "epoch": 1797970536.269004,
+    "free_pct": 59,
+    "pressure": 1,
+    "swap_used_mib": 568.31
+  },
+  {
+    "epoch": 1797970538.2939892,
+    "free_pct": 62,
+    "pressure": 1,
+    "swap_used_mib": 568.31
+  },
+  {
+    "epoch": 1797970540.318669,
+    "free_pct": 60,
+    "pressure": 1,
+    "swap_used_mib": 568.31
+  },
+  {
+    "epoch": 1797970542.339094,
+    "free_pct": 60,
+    "pressure": 1,
+    "swap_used_mib": 568.31
+  },
+  {
+    "epoch": 1797970544.364322,
+    "free_pct": 63,
+    "pressure": 1,
+    "swap_used_mib": 568.31
+  },
+  {
+    "epoch": 1797970546.3779469,
+    "free_pct": 58,
+    "pressure": 1,
+    "swap_used_mib": 568.31
+  }
+]
