@@ -2,11 +2,13 @@
 
 ## Research paper: FreeToken-MLX: Memory-Bounded MoE Inference on Apple Silicon
 
-**Kewen Zhu (2026)** · Author manuscript, arXiv submission under consideration.
+**Kewen Zhu (2026)** · Author manuscript, revision 2 (December 23, 2026), arXiv submission under consideration.
 
-[Paper page (abstract and citation)](https://stevezkw1998.github.io/freetoken-mlx/) · [PDF (author preprint)](https://stevezkw1998.github.io/freetoken-mlx/freetoken-mlx-paper.pdf) · [BibTeX](https://stevezkw1998.github.io/freetoken-mlx/cite.bib)
+[Paper page (abstract and citation)](https://stevezkw1998.github.io/freetoken-mlx/) · [PDF (revision 2)](https://stevezkw1998.github.io/freetoken-mlx/freetoken-mlx-paper-v2.pdf) · [Original PDF](https://stevezkw1998.github.io/freetoken-mlx/freetoken-mlx-paper.pdf) · [BibTeX](https://stevezkw1998.github.io/freetoken-mlx/cite.bib)
 
-**Abstract.** MoE models activate few parameters per token but retain an expert pool that can exceed edge-device memory. We present FreeToken-MLX, an Apple Silicon backend inside FreeToken that preserves its cross-layer expert bank, cache, eviction, and offload path while executing selected experts with MLX. It chooses resident MLX when safe and bounded offload otherwise, and can quantize only routed experts. On one 16GB Apple M4, stock BF16 MLX failed before token one; bounded BF16 offload generated at 1.88 token/s. Expert-only Q4 reached 4.49 token/s at 7.93GB peak. Under an equal cache-byte budget, Q3 gate/up and Q4 down improved 128-token throughput by 11.1% over uniform Q4. This single-device study shows a memory–throughput Pareto path, not universal superiority over resident MLX.
+**Abstract.** Mixture-of-experts (MoE) models activate few parameters per token, but expert storage can exceed edge-device memory. We present FreeToken-MLX, an Apple Silicon backend inside FreeToken that executes selected experts with MLX and switches between safe resident inference and bounded expert offload. On a 16GB M4, stock BF16 MLX failed before token one while BF16 offload completed generation at 1.88 tok/s. Controlled Q4 fixed-token replays show that reducing the global cache from 192 to 55 slots lowers peak process footprint by 23.0% on M4 and 24.9% on an independent M1 Pro, with comparable and 2.2% lower median decode rates, respectively. Against the vLLM-Metal offload component, five paired M4 Q4 replays at equal retained bytes showed 4.8–7.9% lower peak process footprint and workload-dependent decode rates. On an independent 48 GiB M5 Pro where Q4 fits natively, offload reduced peak process footprint by 77.0% but reduced median decode from 142.962 to 19.838 tok/s (7.2× slower). A separate M5 Pro Q4 greedy pilot matched 32/32 output IDs. In contrast, BF16 offload on an independent 64 GiB M4 Pro diverged from native MLX at the eighth generated token, preventing the planned timing comparison. A bounded Metal operator check reproduced small numerical differences, without establishing full-model equivalence. These results identify operating boundaries for one model, not universal speed or quality improvements.
+
+**Independent reproduction and credits.** [16 GiB M1 Pro logs](https://github.com/stevezkw1998/freetoken-mlx/tree/522573626f12215bcc2e6f75c8e69263e4179081/benchmarks/replication/results) and [48 GiB M5 Pro Q4 results](https://github.com/stevezkw1998/freetoken-mlx/issues/2#issuecomment-7949882028) were contributed by eatingDream. [64 GiB M4 Pro BF16 pilot](https://github.com/stevezkw1998/freetoken-mlx/issues/2#issuecomment-8001029582) and [diagnostics](https://github.com/stevezkw1998/freetoken-mlx/issues/2#issuecomment-8015917390) were contributed by chrisdag; the exact-match gate failed, and formal timing replay was not run. They are acknowledged in the manuscript; Qwen4 has no measured result.
 
 **Run Qwen1.5-MoE on a 16GB Apple Silicon Mac with MLX.** FreeToken-MLX
 supports local text generation with `Qwen/Qwen1.5-MoE-A2.7B` at batch size 1.
@@ -373,4 +375,3 @@ reused code from the following projects:
 
 [Apache License 2.0](LICENSE). FreeToken branding and upstream project materials
 remain attributable to FlashML and the FreeToken contributors.
-
