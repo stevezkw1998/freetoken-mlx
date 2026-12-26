@@ -1,0 +1,280 @@
+{
+  "1picassoai/coachwhip": {
+    "commit": "66e8e9b48d4b19b7dc0b6e4eff69a8d986a478c6",
+    "notices": [
+      "LICENSE"
+    ],
+    "root_license_hint": "Apache-2.0",
+    "tree": "https://github.com/1picassoai/coachwhip/tree/66e8e9b48d4b19b7dc0b6e4eff69a8d986a478c6"
+  },
+  "AlexHiesch/apple-silicon-llm-bench": {
+    "commit": "56bf48ba9a06282e2d494ea2b16d8ec83c6a6d08",
+    "notices": [],
+    "root_license_hint": null,
+    "tree": "https://github.com/AlexHiesch/apple-silicon-llm-bench/tree/56bf48ba9a06282e2d494ea2b16d8ec83c6a6d08"
+  },
+  "Blaizzy/mlx-vlm": {
+    "commit": "a1d023773434adafc01e065689e3ad566d53497d",
+    "notices": [
+      "LICENSE"
+    ],
+    "root_license_hint": "MIT",
+    "tree": "https://github.com/Blaizzy/mlx-vlm/tree/a1d023773434adafc01e065689e3ad566d53497d"
+  },
+  "EleutherAI/lm-evaluation-harness": {
+    "commit": "65a25f43a712bceced763bcb2a1e31e16936253f",
+    "notices": [
+      "LICENSE.md"
+    ],
+    "root_license_hint": "MIT",
+    "tree": "https://github.com/EleutherAI/lm-evaluation-harness/tree/65a25f43a712bceced763bcb2a1e31e16936253f"
+  },
+  "FlashML-org/FreeToken-metal": {
+    "commit": "b7769b7da6d8db6f6b8ee514fb49f68964f6aa42",
+    "notices": [
+      "LICENSE"
+    ],
+    "root_license_hint": "Apache-2.0",
+    "tree": "https://github.com/FlashML-org/FreeToken-metal/tree/b7769b7da6d8db6f6b8ee514fb49f68964f6aa42"
+  },
+  "Humanoid-Intel/llmcheck-data": {
+    "commit": "4e573a6a3991a852058222cb98c7fb10a2e72941",
+    "notices": [
+      "README.md",
+      "tools/LICENSE"
+    ],
+    "root_license_hint": "CC-BY-4.0 data (credit LLMCheck, llmcheck.net), MIT tools",
+    "tree": "https://github.com/Humanoid-Intel/llmcheck-data/tree/4e573a6a3991a852058222cb98c7fb10a2e72941"
+  },
+  "Jakevin/moe-offload": {
+    "commit": "e986f5748e9fd46afdb69d181abdd35497686360",
+    "notices": [
+      "LICENSE"
+    ],
+    "root_license_hint": "Apache-2.0",
+    "tree": "https://github.com/Jakevin/moe-offload/tree/e986f5748e9fd46afdb69d181abdd35497686360"
+  },
+  "WindChimeRan/SiliconBench": {
+    "commit": "f82eafc4bf45fb460f778081682b7226291ddceb",
+    "notices": [
+      "LICENSE"
+    ],
+    "root_license_hint": "MIT",
+    "tree": "https://github.com/WindChimeRan/SiliconBench/tree/f82eafc4bf45fb460f778081682b7226291ddceb"
+  },
+  "alexschiltmans/llama.cpp-per-layer-experts": {
+    "commit": "a66501a998a307b432eb69080f7efee427a1da04",
+    "notices": [
+      "LICENSE"
+    ],
+    "root_license_hint": "MIT",
+    "tree": "https://github.com/alexschiltmans/llama.cpp-per-layer-experts/tree/a66501a998a307b432eb69080f7efee427a1da04"
+  },
+  "danveloper/flash-moe": {
+    "commit": "3601d41882a346d85041f7955c66429d248e8cd9",
+    "notices": [],
+    "root_license_hint": null,
+    "tree": "https://github.com/danveloper/flash-moe/tree/3601d41882a346d85041f7955c66429d248e8cd9"
+  },
+  "ddalcu/mlx-serve": {
+    "commit": "1762b3471b8b193db00d36e916c408eac3db3fb8",
+    "notices": [
+      "LICENSE",
+      "LICENSE-APACHE-2.0",
+      "NOTICE"
+    ],
+    "root_license_hint": "check per file, Apache-2.0 and MIT material",
+    "tree": "https://github.com/ddalcu/mlx-serve/tree/1762b3471b8b193db00d36e916c408eac3db3fb8"
+  },
+  "enescingoz/mac-llm-bench": {
+    "commit": "5e9194811173ce32a2be067f781a67da153af734",
+    "notices": [
+      "LICENSE"
+    ],
+    "root_license_hint": "MIT",
+    "tree": "https://github.com/enescingoz/mac-llm-bench/tree/5e9194811173ce32a2be067f781a67da153af734"
+  },
+  "ggml-org/llama.cpp": {
+    "commit": "9835ebd03ce75497e8c6ab04397d1ef4a5c47ebe",
+    "notices": [
+      "LICENSE"
+    ],
+    "root_license_hint": "MIT",
+    "tree": "https://github.com/ggml-org/llama.cpp/tree/9835ebd03ce75497e8c6ab04397d1ef4a5c47ebe"
+  },
+  "huckiyang/mlx-moe-offload": {
+    "commit": "df04c001b8fc4ace51730dd6877ef01b4cf53bff",
+    "notices": [
+      "LICENSE"
+    ],
+    "root_license_hint": "MIT",
+    "tree": "https://github.com/huckiyang/mlx-moe-offload/tree/df04c001b8fc4ace51730dd6877ef01b4cf53bff"
+  },
+  "huggingface/blog": {
+    "commit": "02b44c58f5e3aca9658b12c6d04a134bd960fa0d",
+    "notices": [],
+    "root_license_hint": null,
+    "tree": "https://github.com/huggingface/blog/tree/02b44c58f5e3aca9658b12c6d04a134bd960fa0d"
+  },
+  "huggingface/transformers": {
+    "commit": "f49b28caecaa62d8ada68f639d06aad8b2aea7b6",
+    "notices": [
+      "LICENSE"
+    ],
+    "root_license_hint": "Apache-2.0",
+    "tree": "https://github.com/huggingface/transformers/tree/f49b28caecaa62d8ada68f639d06aad8b2aea7b6"
+  },
+  "igurss/mlx-chronos": {
+    "commit": "83b2c9a957e24583a08b8fc94dead23e8cb70330",
+    "notices": [
+      "LICENSE"
+    ],
+    "root_license_hint": "Apache-2.0",
+    "tree": "https://github.com/igurss/mlx-chronos/tree/83b2c9a957e24583a08b8fc94dead23e8cb70330"
+  },
+  "incoai/splash": {
+    "commit": "9b9c018a3c98277a1c245917b24a96858ec18f5a",
+    "notices": [
+      "LICENSE"
+    ],
+    "root_license_hint": "Apache-2.0",
+    "tree": "https://github.com/incoai/splash/tree/9b9c018a3c98277a1c245917b24a96858ec18f5a"
+  },
+  "inflaton/llms-at-edge": {
+    "commit": "186fd01f69c9036aed5a723883fb5537dd2ed821",
+    "notices": [],
+    "root_license_hint": null,
+    "tree": "https://github.com/inflaton/llms-at-edge/tree/186fd01f69c9036aed5a723883fb5537dd2ed821"
+  },
+  "jpurnell/swiftMoE": {
+    "commit": "27f86860a6ba4807cdb76c2850e6e66a910f5b55",
+    "notices": [],
+    "root_license_hint": null,
+    "tree": "https://github.com/jpurnell/swiftMoE/tree/27f86860a6ba4807cdb76c2850e6e66a910f5b55"
+  },
+  "jundot/omlx": {
+    "commit": "396847114fd1b39a91ce0d2ccf8a07c5283b6a6a",
+    "notices": [
+      "LICENSE",
+      "NOTICE"
+    ],
+    "root_license_hint": "Apache-2.0",
+    "tree": "https://github.com/jundot/omlx/tree/396847114fd1b39a91ce0d2ccf8a07c5283b6a6a"
+  },
+  "kqb/mlx-od-moe": {
+    "commit": "45fa63b4a022e9bc770d7ee97d349db9aed9b055",
+    "notices": [
+      "LICENSE"
+    ],
+    "root_license_hint": "MIT",
+    "tree": "https://github.com/kqb/mlx-od-moe/tree/45fa63b4a022e9bc770d7ee97d349db9aed9b055"
+  },
+  "lablup/mlxcel": {
+    "commit": "c97a5bcc07967d8443dc6abea74ac4a711ef6b28",
+    "notices": [
+      "LICENSE",
+      "NOTICE"
+    ],
+    "root_license_hint": "Apache-2.0",
+    "tree": "https://github.com/lablup/mlxcel/tree/c97a5bcc07967d8443dc6abea74ac4a711ef6b28"
+  },
+  "mganesh1610/apple-silicon-mlx-mtp-benchmark": {
+    "commit": "d5533a5d52cb939aa0e5907bb2a230aa9700092b",
+    "notices": [
+      "LICENSE"
+    ],
+    "root_license_hint": "MIT",
+    "tree": "https://github.com/mganesh1610/apple-silicon-mlx-mtp-benchmark/tree/d5533a5d52cb939aa0e5907bb2a230aa9700092b"
+  },
+  "ml-explore/mlx-lm": {
+    "commit": "bd0c171d51c5791b9640688ae23b915cf3fdf4b5",
+    "notices": [
+      "LICENSE"
+    ],
+    "root_license_hint": "MIT",
+    "tree": "https://github.com/ml-explore/mlx-lm/tree/bd0c171d51c5791b9640688ae23b915cf3fdf4b5"
+  },
+  "mlcommons/mlperf_client": {
+    "commit": "d728dde01c4d15307513e74244191eb4d2d302b0",
+    "notices": [
+      "LICENSE.md"
+    ],
+    "root_license_hint": "Apache-2.0",
+    "tree": "https://github.com/mlcommons/mlperf_client/tree/d728dde01c4d15307513e74244191eb4d2d302b0"
+  },
+  "mlcommons/policies": {
+    "commit": "45b8b625425295cdde53c4b969149ea6c4c4d084",
+    "notices": [
+      "LICENSE.md"
+    ],
+    "root_license_hint": "Apache-2.0",
+    "tree": "https://github.com/mlcommons/policies/tree/45b8b625425295cdde53c4b969149ea6c4c4d084"
+  },
+  "nathannorthcutt/turboquant-mlx": {
+    "commit": "69d9aa0002f3fc46755c9a0c794e13cff04c2c13",
+    "notices": [
+      "LICENSE",
+      "LICENSE-MIT",
+      "NOTICE"
+    ],
+    "root_license_hint": "check per file, Apache-2.0 and MIT material",
+    "tree": "https://github.com/nathannorthcutt/turboquant-mlx/tree/69d9aa0002f3fc46755c9a0c794e13cff04c2c13"
+  },
+  "niko1221/strata": {
+    "commit": "464a7bde8c67caf98a65a971fa8bc9856720941c",
+    "notices": [
+      "LICENSE"
+    ],
+    "root_license_hint": "MIT",
+    "tree": "https://github.com/niko1221/strata/tree/464a7bde8c67caf98a65a971fa8bc9856720941c"
+  },
+  "odysa/mlx-inference-bench": {
+    "commit": "93247964205f0895311534ed40a6e354c1c44049",
+    "notices": [
+      "LICENSE"
+    ],
+    "root_license_hint": "MIT",
+    "tree": "https://github.com/odysa/mlx-inference-bench/tree/93247964205f0895311534ed40a6e354c1c44049"
+  },
+  "raullenchai/Rapid-MLX": {
+    "commit": "022f1f90a5797d56ace082342f348bbe4ede607f",
+    "notices": [
+      "LICENSE",
+      "NOTICE"
+    ],
+    "root_license_hint": "Apache-2.0",
+    "tree": "https://github.com/raullenchai/Rapid-MLX/tree/022f1f90a5797d56ace082342f348bbe4ede607f"
+  },
+  "srcterm/streamlx": {
+    "commit": "a4e63fd4eeb22c9ce2c907e89d889a58a03ef961",
+    "notices": [
+      "LICENSE"
+    ],
+    "root_license_hint": "MIT",
+    "tree": "https://github.com/srcterm/streamlx/tree/a4e63fd4eeb22c9ce2c907e89d889a58a03ef961"
+  },
+  "tayoun/flash-moe": {
+    "commit": "089cb24b88f6b60c1d99842ec7052fa0a0146009",
+    "notices": [
+      "LICENSE"
+    ],
+    "root_license_hint": "MIT",
+    "tree": "https://github.com/tayoun/flash-moe/tree/089cb24b88f6b60c1d99842ec7052fa0a0146009"
+  },
+  "vllm-project/vllm-metal": {
+    "commit": "23112426d13b0443c841b757376ae10f5d1a4e04",
+    "notices": [
+      "LICENSE"
+    ],
+    "root_license_hint": "Apache-2.0",
+    "tree": "https://github.com/vllm-project/vllm-metal/tree/23112426d13b0443c841b757376ae10f5d1a4e04"
+  },
+  "waybarrios/vllm-mlx": {
+    "commit": "1e9ab4bc74f7d8793ed0e76e752a72027fb289ca",
+    "notices": [
+      "LICENSE"
+    ],
+    "root_license_hint": "Apache-2.0",
+    "tree": "https://github.com/waybarrios/vllm-mlx/tree/1e9ab4bc74f7d8793ed0e76e752a72027fb289ca"
+  }
+}

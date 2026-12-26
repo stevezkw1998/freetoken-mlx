@@ -1,0 +1,7 @@
+-r ../m4/metal/requirements.txt
+psutil==7.2.2
+aiohttp==3.14.5
+pyarrow==25.0.1
+pyobjc-framework-Cocoa
+lm-eval @ git+https://github.com/EleutherAI/lm-evaluation-harness@65a25f43a712bceced763bcb2a1e31e16936253f
+scikit-learn==1.8.0

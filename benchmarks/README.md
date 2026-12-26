@@ -1,5 +1,11 @@
 # benchmarks
 
+For Apple Silicon experiments, start with [paired FreeToken-MLX benchmarks](paired/README.md).
+The offline planner, CPU checks and historical audits run without a Mac.
+Real measurements require a dedicated, attended Apple Silicon test machine.
+
+## CUDA benchmarks
+
 Run from the repo root with `PYTHONPATH=python:.`, pinned to one GPU
 (`CUDA_VISIBLE_DEVICES=0`). Each script's `--help` / docstring has the details.
 
