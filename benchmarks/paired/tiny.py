@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 
-def build(root: Path, q4=True, *, dense_q4=False):
+def build(root: Path, q4=True, *, dense_q4=False, tokenizer_dir=None):
     if dense_q4 and not q4:
         raise ValueError("dense Q4 fixture requires Q4 routed experts")
     import mlx.core as mx
@@ -30,6 +30,21 @@ def build(root: Path, q4=True, *, dense_q4=False):
         "vocab_size": 256,
         "eos_token_id": 255,
     }
+    if tokenizer_dir is not None:
+        # Keep random, tiny weights but cover the true ID space and template.
+        from paired_protocol import fileset, require, sha
+
+        require(dense_q4, "public tokenizer fixture is Q4 only")
+        cfg.update(vocab_size=151936, eos_token_id=151643, bos_token_id=151643)
+        for name, expected in fileset("q4").items():
+            if name in ("config.json", "model.safetensors.index.json") or name.endswith(
+                ".safetensors"
+            ):
+                continue
+            src = tokenizer_dir / name
+            require(sha(src) == expected, "wrong tokenizer assets")
+            with (root / name).open("xb") as f:
+                f.write(src.read_bytes())
     mx.random.seed(31)
     model = Model(ModelArgs.from_dict(cfg))
     model.set_dtype(mx.float16 if q4 else mx.bfloat16)
@@ -61,7 +76,8 @@ def build(root: Path, q4=True, *, dense_q4=False):
         json.dumps({"weight_map": mapping})
     )
     (root / "config.json").write_text(json.dumps(cfg))
-    write_tokenizer(root)
+    if tokenizer_dir is None:
+        write_tokenizer(root)
     return cfg
 
 

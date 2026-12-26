@@ -92,3 +92,17 @@ The probe creates a two-layer F32 GGUF in a temporary directory, runs PP32 and T
 ## What is still open
 
 A real independent machine must verify operator and adapter compatibility, AC, thermal and memory probes, worker supervision, Apple timing, storage behavior, sustained stability and all full-checkpoint scores. BF16 remains a quality investigation. The [two proposed discussions](DRAFTS.md) have not been sent. A qualifying service, owner approval for external engagement, independent review and all relevant project rules remain necessary before any submission.
+
+## Optional frozen-input integration test
+
+Use the Linux CPU environment from the [operator guide](README.md#reproduce-the-cpu-checks-on-linux). This probe creates a **randomly initialized two-layer model** with the public Q4 tokenizer and its full 151,936-entry vocabulary. It copies allowlisted, hash-checked tokenizer files to a temporary directory, uses the matching dense quantization pattern, and discards all model arrays after the check. No public checkpoint tensor, output text, throughput or model score appears in the JSON.
+
+```bash
+"$PY" -B "$P/frozen_probe.py" --data "$D" --phase quality
+"$PY" -B "$P/frozen_probe.py" --data "$D" --phase apple
+"$PY" -B "$P/frozen_probe.py" --data "$D" --phase silicon --silicon "$FT_TEST_SILICON"
+```
+
+The same entry accepts `pilot`, `replay`, `apple-long` and `silicon-panel`. The panel requires the same `--silicon` argument. Each phase takes one paired pass using stock MLX-LM and FreeToken by default. A real model run needs separate admission and complete scheduled rounds. All hardware runs and their verification should use the same code revision.
+
+The probe invokes the normal workload and input validators. It reports exact field agreement in `equal_fields`. A false field is a discrepancy to investigate, even if both implementations finish successfully. Evaluate `repeats_stable` only when `samples_per_arm` is two. With one observation (pilot and quality) the equality check against the first row is tautological. An exact match demonstrates that the adapter can handle those inputs in this synthetic configuration. It says nothing about the accuracy or speed of the public model.
