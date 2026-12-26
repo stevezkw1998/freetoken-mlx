@@ -1,0 +1,423 @@
+{
+  "after": [
+    {
+      "free_pct": 75,
+      "pressure": 1,
+      "swap_used_mib": 0.0
+    },
+    {
+      "free_pct": 75,
+      "pressure": 1,
+      "swap_used_mib": 0.0
+    },
+    {
+      "free_pct": 75,
+      "pressure": 1,
+      "swap_used_mib": 0.0
+    }
+  ],
+  "argv": [
+    "<REPLAY>/lab/.venv/bin/python",
+    "-B",
+    "worker.py",
+    "formal",
+    "--out",
+    "<REPLAY>/lab/observations/s24-b1-0-metal",
+    "--arm",
+    "metal",
+    "--slots",
+    "24"
+  ],
+  "before": [
+    {
+      "free_pct": 75,
+      "pressure": 1,
+      "swap_used_mib": 0.0
+    },
+    {
+      "free_pct": 75,
+      "pressure": 1,
+      "swap_used_mib": 0.0
+    },
+    {
+      "free_pct": 75,
+      "pressure": 1,
+      "swap_used_mib": 0.0
+    }
+  ],
+  "exit": 0,
+  "label": "s24-b1-0-metal",
+  "original_streams": {
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "cf1fdaaace91a7161dde20a6ea351b708d1394104bb4341730bfadbd306f0cfa"
+  },
+  "samples": [
+    {
+      "free_pct": 75,
+      "pressure": 1,
+      "process": [
+        5620120,
+        5620120,
+        0,
+        14123008
+      ],
+      "swap_used_mib": 0.0,
+      "t": 0.023553083000024344
+    },
+    {
+      "free_pct": 75,
+      "pressure": 1,
+      "process": [
+        28312008,
+        28312008,
+        0,
+        40910848
+      ],
+      "swap_used_mib": 0.0,
+      "t": 0.13077383300014844
+    },
+    {
+      "free_pct": 75,
+      "pressure": 1,
+      "process": [
+        42992168,
+        42992168,
+        0,
+        61816832
+      ],
+      "swap_used_mib": 0.0,
+      "t": 0.23768287499979124
+    },
+    {
+      "free_pct": 75,
+      "pressure": 1,
+      "process": [
+        42992168,
+        42992168,
+        0,
+        61816832
+      ],
+      "swap_used_mib": 0.0,
+      "t": 0.34370962499997404
+    },
+    {
+      "free_pct": 75,
+      "pressure": 1,
+      "process": [
+        42992168,
+        42992168,
+        0,
+        61816832
+      ],
+      "swap_used_mib": 0.0,
+      "t": 0.4502580419998594
+    },
+    {
+      "free_pct": 75,
+      "pressure": 1,
+      "process": [
+        42992168,
+        42992168,
+        0,
+        61816832
+      ],
+      "swap_used_mib": 0.0,
+      "t": 0.5548338329999751
+    },
+    {
+      "free_pct": 75,
+      "pressure": 1,
+      "process": [
+        47661608,
+        47661608,
+        0,
+        66994176
+      ],
+      "swap_used_mib": 0.0,
+      "t": 0.66050154200002
+    },
+    {
+      "free_pct": 72,
+      "pressure": 1,
+      "process": [
+        572064512,
+        572064512,
+        0,
+        204881920
+      ],
+      "swap_used_mib": 0.0,
+      "t": 0.7682604999999967
+    },
+    {
+      "free_pct": 72,
+      "pressure": 1,
+      "process": [
+        572818416,
+        740885200,
+        0,
+        534052864
+      ],
+      "swap_used_mib": 0.0,
+      "t": 0.8786526670000967
+    },
+    {
+      "free_pct": 71,
+      "pressure": 1,
+      "process": [
+        631669672,
+        750535592,
+        0,
+        401604608
+      ],
+      "swap_used_mib": 0.0,
+      "t": 0.9884420829998817
+    },
+    {
+      "free_pct": 72,
+      "pressure": 1,
+      "process": [
+        573195224,
+        775586512,
+        0,
+        551731200
+      ],
+      "swap_used_mib": 0.0,
+      "t": 1.0970782919998783
+    },
+    {
+      "free_pct": 72,
+      "pressure": 1,
+      "process": [
+        574129112,
+        775586512,
+        0,
+        552763392
+      ],
+      "swap_used_mib": 0.0,
+      "t": 1.2032024169998294
+    },
+    {
+      "free_pct": 72,
+      "pressure": 1,
+      "process": [
+        574129112,
+        775586512,
+        0,
+        552763392
+      ],
+      "swap_used_mib": 0.0,
+      "t": 1.3147670419998576
+    },
+    {
+      "free_pct": 72,
+      "pressure": 1,
+      "process": [
+        573506256,
+        800146128,
+        0,
+        137265152
+      ],
+      "swap_used_mib": 0.0,
+      "t": 1.4229501250001704
+    },
+    {
+      "free_pct": 72,
+      "pressure": 1,
+      "process": [
+        573752304,
+        800146128,
+        0,
+        552501248
+      ],
+      "swap_used_mib": 0.0,
+      "t": 1.533419958000195
+    },
+    {
+      "free_pct": 72,
+      "pressure": 1,
+      "process": [
+        574407664,
+        800146128,
+        0,
+        553025536
+      ],
+      "swap_used_mib": 0.0,
+      "t": 1.6404778330002046
+    },
+    {
+      "free_pct": 72,
+      "pressure": 1,
+      "process": [
+        574407664,
+        800146128,
+        0,
+        553025536
+      ],
+      "swap_used_mib": 0.0,
+      "t": 1.7505909999999858
+    },
+    {
+      "free_pct": 72,
+      "pressure": 1,
+      "process": [
+        575062736,
+        826507984,
+        0,
+        138821632
+      ],
+      "swap_used_mib": 0.0,
+      "t": 1.8540115830001014
+    },
+    {
+      "free_pct": 72,
+      "pressure": 1,
+      "process": [
+        575292376,
+        826507984,
+        0,
+        554057728
+      ],
+      "swap_used_mib": 0.0,
+      "t": 1.9682753749998483
+    },
+    {
+      "free_pct": 72,
+      "pressure": 1,
+      "process": [
+        575685592,
+        826507984,
+        0,
+        554319872
+      ],
+      "swap_used_mib": 0.0,
+      "t": 2.0768125829999917
+    },
+    {
+      "free_pct": 72,
+      "pressure": 1,
+      "process": [
+        577799128,
+        826507984,
+        0,
+        556433408
+      ],
+      "swap_used_mib": 0.0,
+      "t": 2.1831300419999025
+    },
+    {
+      "free_pct": 72,
+      "pressure": 1,
+      "process": [
+        577192800,
+        850019024,
+        0,
+        286441472
+      ],
+      "swap_used_mib": 0.0,
+      "t": 2.294527791999826
+    },
+    {
+      "free_pct": 72,
+      "pressure": 1,
+      "process": [
+        577700848,
+        850019024,
+        0,
+        556433408
+      ],
+      "swap_used_mib": 0.0,
+      "t": 2.4009207079998305
+    },
+    {
+      "free_pct": 72,
+      "pressure": 1,
+      "process": [
+        577700848,
+        850019024,
+        0,
+        556433408
+      ],
+      "swap_used_mib": 0.0,
+      "t": 2.511887707999904
+    },
+    {
+      "free_pct": 72,
+      "pressure": 1,
+      "process": [
+        577536768,
+        850019024,
+        0,
+        210403328
+      ],
+      "swap_used_mib": 0.0,
+      "t": 2.6183480830000008
+    },
+    {
+      "free_pct": 72,
+      "pressure": 1,
+      "process": [
+        577192656,
+        850019024,
+        0,
+        141066240
+      ],
+      "swap_used_mib": 0.0,
+      "t": 2.724144833000082
+    },
+    {
+      "free_pct": 72,
+      "pressure": 1,
+      "process": [
+        577668032,
+        850019024,
+        0,
+        418021376
+      ],
+      "swap_used_mib": 0.0,
+      "t": 2.830503000000135
+    },
+    {
+      "free_pct": 72,
+      "pressure": 1,
+      "process": [
+        577454992,
+        850019024,
+        0,
+        380076032
+      ],
+      "swap_used_mib": 0.0,
+      "t": 2.9431254579999404
+    },
+    {
+      "free_pct": 72,
+      "pressure": 1,
+      "process": [
+        577504216,
+        850019024,
+        0,
+        556318720
+      ],
+      "swap_used_mib": 0.0,
+      "t": 3.049127958000099
+    },
+    {
+      "free_pct": 72,
+      "pressure": 1,
+      "process": [
+        575423448,
+        850019024,
+        0,
+        554287104
+      ],
+      "swap_used_mib": 0.0,
+      "t": 3.1526017920000413
+    }
+  ],
+  "seconds": 3.2528155830000287,
+  "stop": null,
+  "streams": {
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "cf1fdaaace91a7161dde20a6ea351b708d1394104bb4341730bfadbd306f0cfa"
+  },
+  "utc": "2026-12-26T00:47:50.691251+00:00"
+}

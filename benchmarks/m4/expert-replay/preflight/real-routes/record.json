@@ -1,0 +1,72 @@
+{
+  "after": [
+    {
+      "free_pct": 78,
+      "pressure": 1,
+      "swap_used_mib": 0.0
+    },
+    {
+      "free_pct": 78,
+      "pressure": 1,
+      "swap_used_mib": 0.0
+    },
+    {
+      "free_pct": 78,
+      "pressure": 1,
+      "swap_used_mib": 0.0
+    }
+  ],
+  "argv": [
+    "<FT_MLX>/.venv/bin/python",
+    "-B",
+    "routes.py",
+    "--model",
+    "<HOME>/.cache/huggingface/hub/models--Qwen--Qwen1.5-MoE-A2.7B/snapshots/1a758c50ecb6350748b9ce0a99d2352fd9fc11c9",
+    "--out",
+    "<REPLAY>/kit/../lab/observations/real-routes/data"
+  ],
+  "before": [
+    {
+      "free_pct": 78,
+      "pressure": 1,
+      "swap_used_mib": 0.0
+    },
+    {
+      "free_pct": 78,
+      "pressure": 1,
+      "swap_used_mib": 0.0
+    },
+    {
+      "free_pct": 78,
+      "pressure": 1,
+      "swap_used_mib": 0.0
+    }
+  ],
+  "exit": 1,
+  "label": "real-routes",
+  "original_streams": {
+    "stderr": "f633ac748b952744990eceda0ebc1278ff00da4d425213444cb2f86f66f25e08",
+    "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "samples": [
+    {
+      "free_pct": 78,
+      "pressure": 1,
+      "process": [
+        5718400,
+        5718400,
+        0,
+        14286848
+      ],
+      "swap_used_mib": 0.0,
+      "t": 0.023211458999867318
+    }
+  ],
+  "seconds": 0.12341870899990681,
+  "stop": null,
+  "streams": {
+    "stderr": "a62c46ccad9580bc77aa54b8a03fd768235c0dc545a331f8e2709435382539d7",
+    "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "utc": "2026-12-26T00:42:39.520660+00:00"
+}

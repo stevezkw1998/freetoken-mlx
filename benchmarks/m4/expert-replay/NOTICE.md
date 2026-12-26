@@ -1,0 +1,11 @@
+# Data and source provenance
+
+The repository's [Apache 2.0 license](../../../LICENSE) covers the new benchmark harness. It uses the public APIs and internal component interfaces of two separately installed implementations. No upstream engine, wheel, checkpoint, tokenizer or original model configuration is bundled.
+
+- [FreeToken-metal v0.0.2](https://github.com/FlashML-org/FreeToken-metal/tree/2569f221843762823a22cc1395446f097780d09a) is distributed under [Apache 2.0](https://github.com/FlashML-org/FreeToken-metal/blob/2569f221843762823a22cc1395446f097780d09a/LICENSE). The adapter follows the interface examples in the upstream offload tests. This experiment uses real layer-zero expert references, a single pool, top-4 requests and the synchronous service. The setup verifies the installed wheel's Python sources against that commit.
+- [FreeToken-MLX 03453699](https://github.com/stevezkw1998/freetoken-mlx/tree/0345369929c71efba59c0de81039bf97cbf75137) supplies the MLX cache, materializer, ordinary projection and grouped kernel factory. The adapters separate admission from forward evaluation and perform the final reduction. The original mlx-lm 0.31.3 activation module is loaded from a separate local installation. See [source digests](evidence/environment.json).
+- The three prompts are original benchmark text. The public records contain prompt and routing IDs, timings, counts, scalar diagnostics, file metadata and hashes. The activation arrays, routing scores, FP32 reference arrays and worker output vectors stay local. Regeneration uses the operator's own copy of the [pinned Qwen checkpoint](https://huggingface.co/Qwen/Qwen1.5-MoE-A2.7B/tree/1a758c50ecb6350748b9ce0a99d2352fd9fc11c9).
+
+Tongyi Qianwen is licensed under the Tongyi Qianwen LICENSE AGREEMENT, Copyright (c) Alibaba Cloud. All Rights Reserved.
+
+The [checkpoint agreement](LICENSE-QWEN.txt) is included verbatim from the [pinned model repository](https://huggingface.co/Qwen/Qwen1.5-MoE-A2.7B/blob/1a758c50ecb6350748b9ce0a99d2352fd9fc11c9/LICENSE). Please review it before running the experiment. Its terms apply to use of the model and include restrictions on using outputs to improve other language models. This package grants no additional rights to Qwen materials or outputs.

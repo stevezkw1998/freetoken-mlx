@@ -1,0 +1,35 @@
+{
+  "activation_source_version": "mlx-lm 0.31.3",
+  "build": "25G83",
+  "chip": "Apple M4",
+  "disk_free_gib_initial": 406,
+  "installed": {
+    "command_graph/_C.cpython-312-darwin.so": "fa2484639fafc91442a7ce094b6aef5e14ad0d8c3d343aec6b839acc07c92264",
+    "kernel/_C.cpython-312-darwin.so": "01f6574fb4663967b5ec301c97243b40b2f184e071922dd83e5c319091532953",
+    "layers/quantization/moe.py": "de7bbb7b1baa1c1f3d1f32d3a60a9f5a879ec7a1e6d715e1dba3745ddd1b2e41",
+    "models/loader.py": "4df751dbf01b20624c8069f98c1a5be5f906bf460b135651e46e1da3ca443232",
+    "models/qwen3_5_moe/weight.py": "6558020cb945d2a14646e98d9e0a43fd976d7c2bf127231d88f4040f063d6351",
+    "moe/offload_cache.py": "ce159b90628f0b508b4e61ab3fdc58d1fdd63264356543e71a1afebccd57cc91",
+    "moe/slot_pools.py": "2e6307dd412c8df048cb76f32bd29eedf67fd9be305a503fbf9e9225b4a5c408",
+    "moe/source.py": "e9c3074f61b334c051bc2afda3d628cfd455c6dd3dcc596b183ed9e422c05f20"
+  },
+  "local": {
+    ".venv/lib/python3.12/site-packages/mlx_lm/models/activations.py": "dbca5bae41ba0a8380a53903c3e98da37c1e15b46383bc2edb5806ba94fafe72",
+    ".venv/lib/python3.12/site-packages/mlx_lm/models/qwen2_moe.py": "ebd2e5ea63804ad4279073da6d2a6ff3919af2c36a4e1586a7de23cd390fa306",
+    "benchmarks/m4/guard.py": "301c01e98496db5a20b78c25bd01049ab047a999dc8fa4a59ae97f9e7ae0d198",
+    "benchmarks/m4/metal/monitor.py": "37d0b78817228f2127bf88c012779a8efe5631451ad5a4fbf6d2759b9bf77a59",
+    "python/freetoken/expert_banks.py": "13b029ebfc003747f444be12772c9c313324472d9bb2051df2bd04331a99d991",
+    "python/freetoken/mlx_backend.py": "03322c8a2d13c537be819ae3dde3f6bea0b2d24ed525e53bde95833c6139697d",
+    "python/freetoken/mlx_cache.py": "4a6776e59bfe8abe2c8ae1249ff37b8a14e74b35db54f0fef6a6969fadd72875"
+  },
+  "macos": "26.6.2",
+  "matched_official_sources": 182,
+  "mlx_commit": "0345369929c71efba59c0de81039bf97cbf75137",
+  "native_reference": "FreeToken-MLX public ordinary eager switch, no grouped performance profile",
+  "official": "2569f221843762823a22cc1395446f097780d09a",
+  "python": "3.12.13",
+  "ram_bytes": 17179869184,
+  "ssd": "APPLE SSD AP1024Z, internal NVMe, TRIM enabled",
+  "wheel": "freetoken_metal-0.0.2-cp312-cp312-macosx_15_0_arm64.whl",
+  "wheel_sha256": "a509a13f11a16bb75f8dce66548575b7d246ef92e63e56ca281880c11860bb44"
+}

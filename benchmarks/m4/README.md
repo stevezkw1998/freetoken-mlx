@@ -1,5 +1,9 @@
 # Qwen1.5-MoE on a 16 GiB Apple M4
 
+For the separate pinned BF16 first-layer component comparison of
+FreeToken-metal and FreeToken-MLX, see the [M4 expert replay](expert-replay/README.md).
+Its timings and memory counters are not whole-model measurements.
+
 One serial pilot on 2026-12-21 UTC. Each completed row is a single fresh
 process. Prompt and cache state affect the timings. No earlier measurements
 are included.

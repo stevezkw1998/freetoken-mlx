@@ -1,0 +1,2 @@
+# Preserve the byte-level checksums of the frozen protocol and raw logs across checkouts.
+* -text

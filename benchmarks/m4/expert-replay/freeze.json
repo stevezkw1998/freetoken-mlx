@@ -1,0 +1,74 @@
+{
+  "files": {
+    "PROTOCOL.md": "1a4cfa0ee9ce3f9deb12a9c606206039319015653bb8641cf9087f2d4a10fb19",
+    "evidence/environment.json": "a8df61d7ac7829746cf38e1b8c108bbaaeb2a01cc30fdf40890752e3c6186a13",
+    "evidence/hashes.json": "fed6447628c27f97b672adb83c82343abd29dfb6be0ed6844c480e202576f088",
+    "evidence/model.json": "1b0f4b2314032a76e8f4f7240b1d5c88c6e3bd75bd9d1cb25e7fb1f92a2c8d5b",
+    "evidence/reference.npz": "445a3dcf8b1602e17e919e7ee2267cad6f559c9148f4972325277929c2bea778",
+    "evidence/routes.json": "d1ab608396525f20bcdfcfd41baab2a18c9d89b95ed1eda7676391239147c5d3",
+    "evidence/versions.txt": "c97433e60d8a706730134bac599d2bee5915a5234992d31544f82b9707ccfdb3",
+    "grouped_arm.py": "a588f5198a5c253304e7fb73d9231508980069dcde7c732ef08bd9c55838f4cf",
+    "mlx_arm.py": "40f36bd6a8019463dd023eedcce6eb6af3c67e46be077c746cf29a6def79df3a",
+    "official_arm.py": "249f41c9535f94633011da6b50e1a134c760d5c7033cf9c714e97f91eb8d7919",
+    "pyproject.toml": "b34078c869e4e10fffb15a80381add903a999ee217964ca52903f0b0f2b83335",
+    "replay.py": "3c71249a03e48d50f5aee5bc1e222afbe6705d673fa92f7596ff03cfe5c810e9",
+    "routes.py": "6d9118d2362a6276a5433c3c644c8681b70c291366fdca508658effcbb7a33f8",
+    "run.py": "c788be8618f628b99abad91f081aa233c9662c8f746fc6b9e88ccb34437f0a95",
+    "tools_local.py": "b513c4b042e0510f615b73d9fc2b18b66266e055ab40e1e855652aec5c4757e5",
+    "uv.lock": "58958276ebd3bd33b55e23b5f2813a846a8e21ed8a2193c7d4b426eadace8a1e",
+    "worker.py": "443f7f9926c5496bdfaea724d57693846e716f6b9fc486952b96b20456bc290c"
+  },
+  "orders": [
+    [
+      "metal",
+      "mlx",
+      "mlx",
+      "metal"
+    ],
+    [
+      "mlx",
+      "metal",
+      "metal",
+      "mlx"
+    ],
+    [
+      "metal",
+      "grouped",
+      "grouped",
+      "metal"
+    ],
+    [
+      "grouped",
+      "metal",
+      "metal",
+      "grouped"
+    ]
+  ],
+  "schedule": [
+    [
+      8,
+      1
+    ],
+    [
+      24,
+      1
+    ],
+    [
+      24,
+      2
+    ],
+    [
+      8,
+      2
+    ],
+    [
+      8,
+      3
+    ],
+    [
+      8,
+      4
+    ]
+  ],
+  "utc": "2026-12-26T00:47:28.274068+00:00"
+}

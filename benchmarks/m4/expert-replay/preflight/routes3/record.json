@@ -1,0 +1,108 @@
+{
+  "after": [
+    {
+      "free_pct": 78,
+      "pressure": 1,
+      "swap_used_mib": 0.0
+    },
+    {
+      "free_pct": 78,
+      "pressure": 1,
+      "swap_used_mib": 0.0
+    },
+    {
+      "free_pct": 78,
+      "pressure": 1,
+      "swap_used_mib": 0.0
+    }
+  ],
+  "argv": [
+    "<REPLAY>/lab/.venv/bin/python",
+    "-B",
+    "routes.py",
+    "--model",
+    "<HOME>/.cache/huggingface/hub/models--Qwen--Qwen1.5-MoE-A2.7B/snapshots/1a758c50ecb6350748b9ce0a99d2352fd9fc11c9",
+    "--out",
+    "<REPLAY>/kit/../lab/observations/routes3/data"
+  ],
+  "before": [
+    {
+      "free_pct": 78,
+      "pressure": 1,
+      "swap_used_mib": 0.0
+    },
+    {
+      "free_pct": 78,
+      "pressure": 1,
+      "swap_used_mib": 0.0
+    },
+    {
+      "free_pct": 78,
+      "pressure": 1,
+      "swap_used_mib": 0.0
+    }
+  ],
+  "exit": 0,
+  "label": "routes3",
+  "original_streams": {
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "samples": [
+    {
+      "free_pct": 78,
+      "pressure": 1,
+      "process": [
+        6357376,
+        6357376,
+        0,
+        15351808
+      ],
+      "swap_used_mib": 0.0,
+      "t": 0.022621375000198896
+    },
+    {
+      "free_pct": 78,
+      "pressure": 1,
+      "process": [
+        60932600,
+        88556024,
+        0,
+        92700672
+      ],
+      "swap_used_mib": 0.0,
+      "t": 0.12896108299992193
+    },
+    {
+      "free_pct": 78,
+      "pressure": 1,
+      "process": [
+        83755584,
+        88556024,
+        0,
+        123699200
+      ],
+      "swap_used_mib": 0.0,
+      "t": 0.2363785000002281
+    },
+    {
+      "free_pct": 77,
+      "pressure": 1,
+      "process": [
+        295322416,
+        295322416,
+        0,
+        253558784
+      ],
+      "swap_used_mib": 0.0,
+      "t": 0.33960429099988687
+    }
+  ],
+  "seconds": 0.43964741599984336,
+  "stop": null,
+  "streams": {
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "utc": "2026-12-26T00:43:22.635271+00:00"
+}

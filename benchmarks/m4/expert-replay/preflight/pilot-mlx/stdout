@@ -1,0 +1,5 @@
+{"kind":"start","stats":{"hits":0,"misses":0,"loads":0,"evictions":0,"resident":0,"capacity":8,"opens":0,"shard_hits":0},"memory":{"phys_footprint_bytes":34505232,"lifetime_peak_footprint_bytes":34505232,"diskio_bytesread":102400,"rss_max_bytes":53362688,"mlx_peak_bytes":0,"mlx_active_bytes":0,"mlx_cache_bytes":0}}
+{"kind":"probe","step":1,"norm":0.012407435104250908,"stats":{"hits":0,"misses":4,"loads":4,"evictions":0,"resident":4,"capacity":8,"opens":1,"shard_hits":11}}
+{"kind":"probe","step":8,"norm":0.012240158393979073,"stats":{"hits":0,"misses":32,"loads":32,"evictions":24,"resident":8,"capacity":8,"opens":1,"shard_hits":95}}
+{"kind":"probe","step":15,"norm":0.012528828345239162,"stats":{"hits":0,"misses":60,"loads":60,"evictions":52,"resident":8,"capacity":8,"opens":1,"shard_hits":179}}
+{"kind":"done","verified":180,"stats":{"hits":0,"misses":60,"loads":60,"evictions":52,"resident":8,"capacity":8,"opens":1,"shard_hits":179},"memory":{"phys_footprint_bytes":249430736,"lifetime_peak_footprint_bytes":249430736,"diskio_bytesread":188416,"rss_max_bytes":227786752,"mlx_peak_bytes":155713560,"mlx_active_bytes":138412056,"mlx_cache_bytes":17422408}}

@@ -18,6 +18,7 @@ designed for Apple Silicon users whose Qwen MoE checkpoint does not fit safely
 in resident MLX memory.
 
 [Quick start](#quick-start) · [16GB M4 pilot](benchmarks/m4/README.md) ·
+[M4 BF16 expert replay, FreeToken-metal vs FreeToken-MLX](benchmarks/m4/expert-replay/README.md) ·
 [Performance tuning guide](docs/MLX_PERFORMANCE_TUNING_GUIDE.md) ·
 [Benchmark CSV](benchmarks/m4/results.csv) ·
 [Independent M1 Pro replication](#independent-m1-pro-replication) · [Cite this release](CITATION.cff)

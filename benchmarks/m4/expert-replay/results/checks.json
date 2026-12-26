@@ -1,0 +1,28 @@
+{
+  "max_cross_arm": [
+    0.0054331631024437535,
+    0.0059932341334853045,
+    0.001953125
+  ],
+  "max_swap_mib": 0.0,
+  "max_vs_fp32": [
+    0.005388995977082402,
+    0.005898979440020114,
+    0.0034182071685791016
+  ],
+  "min_free_pct": 71,
+  "min_page_end": 1.0,
+  "min_page_start": 1.0,
+  "nonzero_reads": 0,
+  "pairs": 216,
+  "phases": 384,
+  "pressure": 1,
+  "readings": 840,
+  "total_measured_read_bytes": 0,
+  "unique_output_archives": {
+    "grouped": 1,
+    "metal": 1,
+    "mlx": 1
+  },
+  "workers": 24
+}

@@ -29,3 +29,8 @@ python benchmarks/bench_offload_cache_copy.py
 
 For host RAM vs PCIe bandwidth and the offload/hybrid backend pick, use `ft bench bw`
 instead — it writes the JSON profile the engine reads.
+
+For a bounded Apple M4 BF16 component replay comparing FreeToken-metal with
+FreeToken-MLX, see the [expert replay summary](m4/expert-replay/README.md). It
+covers first-layer experts under fixed routes and resident file pages, not
+full-model inference.

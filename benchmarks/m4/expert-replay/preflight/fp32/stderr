@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "<REPLAY>/kit/worker.py", line 90, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "<REPLAY>/kit/worker.py", line 88, in main
+    from replay import run
+  File "<REPLAY>/kit/replay.py", line 6, in <module>
+    from worker import init, counters, emit, loadarm, measure, clock, ENTRY
+ImportError: cannot import name 'init' from 'worker' (<FT_MLX>/benchmarks/m4/worker.py)

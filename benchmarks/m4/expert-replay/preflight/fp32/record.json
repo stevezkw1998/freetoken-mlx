@@ -1,0 +1,83 @@
+{
+  "after": [
+    {
+      "free_pct": 74,
+      "pressure": 1,
+      "swap_used_mib": 0.0
+    },
+    {
+      "free_pct": 74,
+      "pressure": 1,
+      "swap_used_mib": 0.0
+    },
+    {
+      "free_pct": 74,
+      "pressure": 1,
+      "swap_used_mib": 0.0
+    }
+  ],
+  "argv": [
+    "<REPLAY>/lab/.venv/bin/python",
+    "-B",
+    "worker.py",
+    "check",
+    "--out",
+    "<REPLAY>/kit/../lab/observations/fp32"
+  ],
+  "before": [
+    {
+      "free_pct": 74,
+      "pressure": 1,
+      "swap_used_mib": 0.0
+    },
+    {
+      "free_pct": 74,
+      "pressure": 1,
+      "swap_used_mib": 0.0
+    },
+    {
+      "free_pct": 74,
+      "pressure": 1,
+      "swap_used_mib": 0.0
+    }
+  ],
+  "exit": 1,
+  "label": "fp32",
+  "original_streams": {
+    "stderr": "a9ad8cddeb647f5059c6fa99b1be2a5a14ca996c7fdc332d91c4b85366360c07",
+    "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "samples": [
+    {
+      "free_pct": 75,
+      "pressure": 1,
+      "process": [
+        5783960,
+        5783960,
+        0,
+        14417920
+      ],
+      "swap_used_mib": 0.0,
+      "t": 0.01762562500016429
+    },
+    {
+      "free_pct": 75,
+      "pressure": 1,
+      "process": [
+        27607496,
+        27607496,
+        4456448,
+        40206336
+      ],
+      "swap_used_mib": 0.0,
+      "t": 0.12406749999991007
+    }
+  ],
+  "seconds": 0.22131808299991462,
+  "stop": null,
+  "streams": {
+    "stderr": "1393bb219fb8ba98c97b039b63a722a6daed5f6899c65a9613e32df700668f17",
+    "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "utc": "2026-12-26T00:44:10.002429+00:00"
+}

@@ -1,0 +1,215 @@
+{
+  "after": [
+    {
+      "free_pct": 78,
+      "pressure": 1,
+      "swap_used_mib": 0.0
+    },
+    {
+      "free_pct": 78,
+      "pressure": 1,
+      "swap_used_mib": 0.0
+    },
+    {
+      "free_pct": 78,
+      "pressure": 1,
+      "swap_used_mib": 0.0
+    }
+  ],
+  "argv": [
+    "<REPLAY>/lab/.venv/bin/python",
+    "-B",
+    "worker.py",
+    "oracle",
+    "--out",
+    "<REPLAY>/kit/../lab/observations/oracle"
+  ],
+  "before": [
+    {
+      "free_pct": 78,
+      "pressure": 1,
+      "swap_used_mib": 0.0
+    },
+    {
+      "free_pct": 78,
+      "pressure": 1,
+      "swap_used_mib": 0.0
+    },
+    {
+      "free_pct": 78,
+      "pressure": 1,
+      "swap_used_mib": 0.0
+    }
+  ],
+  "exit": 0,
+  "label": "oracle",
+  "original_streams": {
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "d4b6c97ac5d3747af1a7b5b732ff11f3c1591a97b796799c7ee40cd71eac4f54"
+  },
+  "samples": [
+    {
+      "free_pct": 78,
+      "pressure": 1,
+      "process": [
+        5915032,
+        5915032,
+        0,
+        14581760
+      ],
+      "swap_used_mib": 0.0,
+      "t": 0.026439834000029805
+    },
+    {
+      "free_pct": 78,
+      "pressure": 1,
+      "process": [
+        14418352,
+        14418352,
+        184320,
+        25378816
+      ],
+      "swap_used_mib": 0.0,
+      "t": 0.13601629200002208
+    },
+    {
+      "free_pct": 78,
+      "pressure": 1,
+      "process": [
+        14418352,
+        14418352,
+        184320,
+        25378816
+      ],
+      "swap_used_mib": 0.0,
+      "t": 0.24356091699974058
+    },
+    {
+      "free_pct": 78,
+      "pressure": 1,
+      "process": [
+        23855536,
+        23855536,
+        2027520,
+        36421632
+      ],
+      "swap_used_mib": 0.0,
+      "t": 0.349153749999914
+    },
+    {
+      "free_pct": 78,
+      "pressure": 1,
+      "process": [
+        28557744,
+        28557744,
+        2654208,
+        41172992
+      ],
+      "swap_used_mib": 0.0,
+      "t": 0.4552090419997512
+    },
+    {
+      "free_pct": 78,
+      "pressure": 1,
+      "process": [
+        38420936,
+        38420936,
+        75694080,
+        51560448
+      ],
+      "swap_used_mib": 0.0,
+      "t": 0.5608842919996277
+    },
+    {
+      "free_pct": 78,
+      "pressure": 1,
+      "process": [
+        38420936,
+        38420936,
+        214106112,
+        51560448
+      ],
+      "swap_used_mib": 0.0,
+      "t": 0.6668087499997455
+    },
+    {
+      "free_pct": 78,
+      "pressure": 1,
+      "process": [
+        38420936,
+        38420936,
+        340983808,
+        51560448
+      ],
+      "swap_used_mib": 0.0,
+      "t": 0.7731978339998022
+    },
+    {
+      "free_pct": 78,
+      "pressure": 1,
+      "process": [
+        38420936,
+        38420936,
+        450560000,
+        51560448
+      ],
+      "swap_used_mib": 0.0,
+      "t": 0.8799235419996876
+    },
+    {
+      "free_pct": 78,
+      "pressure": 1,
+      "process": [
+        38420936,
+        38420936,
+        571670528,
+        51560448
+      ],
+      "swap_used_mib": 0.0,
+      "t": 0.9855732500000158
+    },
+    {
+      "free_pct": 78,
+      "pressure": 1,
+      "process": [
+        38420936,
+        38420936,
+        710082560,
+        51560448
+      ],
+      "swap_used_mib": 0.0,
+      "t": 1.0913559999999052
+    },
+    {
+      "free_pct": 78,
+      "pressure": 1,
+      "process": [
+        38420936,
+        38420936,
+        848494592,
+        51560448
+      ],
+      "swap_used_mib": 0.0,
+      "t": 1.1926087919996462
+    },
+    {
+      "free_pct": 78,
+      "pressure": 1,
+      "process": [
+        38420936,
+        38420936,
+        981139456,
+        51560448
+      ],
+      "swap_used_mib": 0.0,
+      "t": 1.2959711669996068
+    }
+  ],
+  "seconds": 1.3961398749997898,
+  "stop": null,
+  "streams": {
+    "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout": "d4b6c97ac5d3747af1a7b5b732ff11f3c1591a97b796799c7ee40cd71eac4f54"
+  },
+  "utc": "2026-12-26T00:42:14.446590+00:00"
+}

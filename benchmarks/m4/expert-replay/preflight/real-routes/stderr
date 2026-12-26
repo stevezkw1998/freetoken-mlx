@@ -1,0 +1,19 @@
+Traceback (most recent call last):
+  File "<REPLAY>/kit/routes.py", line 178, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "<REPLAY>/kit/routes.py", line 173, in main
+    extract(args.model, args.out)
+  File "<REPLAY>/kit/routes.py", line 140, in extract
+    metadata = inspect_snapshot(model)
+               ^^^^^^^^^^^^^^^^^^^^^^^
+  File "<REPLAY>/kit/routes.py", line 41, in inspect_snapshot
+    index = json.loads((model / "model.safetensors.index.json").read_text(encoding="utf-8"))
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<HOME>/.cache/huggingface/hub/models--Qwen--Qwen1.5-MoE-A2.7B/snapshots/1a758c50ecb6350748b9ce0a99d2352fd9fc11c9/model.safetensors.index.json'

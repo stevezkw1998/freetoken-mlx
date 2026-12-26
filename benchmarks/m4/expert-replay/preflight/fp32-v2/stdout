@@ -1,0 +1,1 @@
+{"kind":"reference","shapes":{"en8":[8,2048],"en32":[32,2048],"zh32":[32,2048],"code32":[32,2048],"sequential":[16,2048],"repeated":[16,2048],"shifted":[16,2048]},"memory":{"phys_footprint_bytes":72942048,"lifetime_peak_footprint_bytes":72942048,"diskio_bytesread":1049247744}}
