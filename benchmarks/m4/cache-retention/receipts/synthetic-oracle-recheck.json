@@ -1,0 +1,29 @@
+{
+  "exact_brute_force_tests": 243,
+  "results": [
+    {
+      "case": "anchor",
+      "requests": 1536,
+      "global_measured_hits": 0,
+      "recent_hits": 681,
+      "frequency_hits": 681,
+      "optimal_hits": 720,
+      "recent_pct": 44.3359375,
+      "frequency_pct": 44.3359375,
+      "optimal_pct": 46.875,
+      "scope": "offline frozen synthetic component IDs; only recency and global were timed on Metal"
+    },
+    {
+      "case": "uniform",
+      "requests": 1536,
+      "global_measured_hits": 0,
+      "recent_hits": 351,
+      "frequency_hits": 350,
+      "optimal_hits": 649,
+      "recent_pct": 22.8515625,
+      "frequency_pct": 22.786458333333332,
+      "optimal_pct": 42.252604166666664,
+      "scope": "offline frozen synthetic component IDs; only recency and global were timed on Metal"
+    }
+  ]
+}

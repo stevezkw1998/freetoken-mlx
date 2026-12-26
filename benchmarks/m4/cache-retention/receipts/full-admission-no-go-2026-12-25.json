@@ -1,0 +1,84 @@
+{
+  "scope": "read-only admission check; no worker launched",
+  "status": "NO-GO",
+  "min_raw_free_bytes": 281526272,
+  "rows": [
+    {
+      "epoch": 1798270753.520051,
+      "free_bytes": 359251968,
+      "file_backed_bytes": 4363763712,
+      "pressure": 1,
+      "free_pct": 86,
+      "swap_mib": 0.0,
+      "pageouts": 740,
+      "swapouts": 0,
+      "swapins": 0
+    },
+    {
+      "epoch": 1798270758.5486588,
+      "free_bytes": 378863616,
+      "file_backed_bytes": 4363796480,
+      "pressure": 1,
+      "free_pct": 86,
+      "swap_mib": 0.0,
+      "pageouts": 740,
+      "swapouts": 0,
+      "swapins": 0
+    },
+    {
+      "epoch": 1798270763.576401,
+      "free_bytes": 333135872,
+      "file_backed_bytes": 4365533184,
+      "pressure": 1,
+      "free_pct": 86,
+      "swap_mib": 0.0,
+      "pageouts": 740,
+      "swapouts": 0,
+      "swapins": 0
+    },
+    {
+      "epoch": 1798270768.6025379,
+      "free_bytes": 318963712,
+      "file_backed_bytes": 4366401536,
+      "pressure": 1,
+      "free_pct": 86,
+      "swap_mib": 0.0,
+      "pageouts": 740,
+      "swapouts": 0,
+      "swapins": 0
+    },
+    {
+      "epoch": 1798270773.630235,
+      "free_bytes": 336297984,
+      "file_backed_bytes": 4366532608,
+      "pressure": 1,
+      "free_pct": 86,
+      "swap_mib": 0.0,
+      "pageouts": 740,
+      "swapouts": 0,
+      "swapins": 0
+    },
+    {
+      "epoch": 1798270778.647022,
+      "free_bytes": 328417280,
+      "file_backed_bytes": 4366548992,
+      "pressure": 1,
+      "free_pct": 86,
+      "swap_mib": 0.0,
+      "pageouts": 740,
+      "swapouts": 0,
+      "swapins": 0
+    },
+    {
+      "epoch": 1798270783.6717188,
+      "free_bytes": 281526272,
+      "file_backed_bytes": 4365008896,
+      "pressure": 1,
+      "free_pct": 86,
+      "swap_mib": 0.0,
+      "pageouts": 740,
+      "swapouts": 0,
+      "swapins": 0
+    }
+  ]
+}

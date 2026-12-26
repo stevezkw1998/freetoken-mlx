@@ -1,0 +1,91 @@
+{
+  "scope": "M4 Metal MLX0.32.5 synthetic packed-Q4 component, 20/20 receipts; not full model",
+  "guard_samples": 72,
+  "min_raw_free_GiB": 2.4239959716796875,
+  "max_phys_peak_MiB": 77.70362854003906,
+  "max_mlx_peak_MiB": 1.4795303344726562,
+  "rows": [
+    {
+      "case": "anchor",
+      "diagnostic_loads": [
+        1536,
+        855
+      ],
+      "shard_opens": [
+        128,
+        128
+      ],
+      "pairs": [
+        {
+          "pair": 0,
+          "global_ms": 278.672291,
+          "layer_ms": 260.451292,
+          "saved_pct": 6.538504038063817
+        },
+        {
+          "pair": 1,
+          "global_ms": 284.893167,
+          "layer_ms": 263.598708,
+          "saved_pct": 7.474541851682956
+        },
+        {
+          "pair": 2,
+          "global_ms": 287.411583,
+          "layer_ms": 250.875875,
+          "saved_pct": 12.711981757534106
+        },
+        {
+          "pair": 3,
+          "global_ms": 270.798292,
+          "layer_ms": 253.018166,
+          "saved_pct": 6.5658191078989505
+        }
+      ],
+      "global_median_ms": 281.782729,
+      "layer_median_ms": 256.734729,
+      "paired_median_saved_pct": 7.0201804797909535,
+      "wins": 4
+    },
+    {
+      "case": "uniform",
+      "diagnostic_loads": [
+        1536,
+        1185
+      ],
+      "shard_opens": [
+        126,
+        116
+      ],
+      "pairs": [
+        {
+          "pair": 0,
+          "global_ms": 285.222875,
+          "layer_ms": 276.666041,
+          "saved_pct": 3.0000518015955002
+        },
+        {
+          "pair": 1,
+          "global_ms": 264.477959,
+          "layer_ms": 256.730208,
+          "saved_pct": 2.9294505407159446
+        },
+        {
+          "pair": 2,
+          "global_ms": 281.697917,
+          "layer_ms": 251.922458,
+          "saved_pct": 10.569996156556602
+        },
+        {
+          "pair": 3,
+          "global_ms": 285.932917,
+          "layer_ms": 276.098667,
+          "saved_pct": 3.4393556723656262
+        }
+      ],
+      "global_median_ms": 283.460396,
+      "layer_median_ms": 266.41443749999996,
+      "paired_median_saved_pct": 3.2197037369805632,
+      "wins": 4
+    }
+  ]
+}

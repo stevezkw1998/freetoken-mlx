@@ -1,0 +1,35 @@
+[
+  {
+    "t": 1798269579.5489368,
+    "free_bytes": 1255161856,
+    "pressure": 1,
+    "free_pct": 85,
+    "swap_mib": 0.0,
+    "swapins": 0,
+    "swapouts": 0,
+    "pageouts": 637,
+    "physical": null
+  },
+  {
+    "t": 1798269584.577812,
+    "free_bytes": 1544028160,
+    "pressure": 1,
+    "free_pct": 85,
+    "swap_mib": 0.0,
+    "swapins": 0,
+    "swapouts": 0,
+    "pageouts": 637,
+    "physical": null
+  },
+  {
+    "t": 1798269589.586615,
+    "free_bytes": 1342816256,
+    "pressure": 1,
+    "free_pct": 86,
+    "swap_mib": 0.0,
+    "swapins": 0,
+    "swapouts": 0,
+    "pageouts": 637,
+    "physical": null
+  }
+]

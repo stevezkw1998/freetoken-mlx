@@ -1,0 +1,266 @@
+{
+  "sage": [
+    {
+      "q": 1,
+      "total_slots": 48,
+      "requests": 1638400,
+      "hits": {
+        "group_recent": 122607,
+        "group_frequency": 99584,
+        "group_weight": 105333,
+        "group_oracle": 181814,
+        "layer_lru": 3146,
+        "global_lru": 0,
+        "global_slru": 0,
+        "global_belady": 230086,
+        "global_bypass_frequency": 107609
+      },
+      "hit_percent": {
+        "group_recent": 7.48333740234375,
+        "group_frequency": 6.078125,
+        "group_weight": 6.42901611328125,
+        "group_oracle": 11.0970458984375,
+        "layer_lru": 0.1920166015625,
+        "global_lru": 0.0,
+        "global_slru": 0.0,
+        "global_belady": 14.0433349609375,
+        "global_bypass_frequency": 6.56793212890625
+      }
+    },
+    {
+      "q": 2,
+      "total_slots": 88,
+      "requests": 1638400,
+      "hits": {
+        "group_recent": 224846,
+        "group_frequency": 177501,
+        "group_weight": 197828,
+        "group_oracle": 342186,
+        "layer_lru": 10998,
+        "global_lru": 0,
+        "global_slru": 0,
+        "global_belady": 405177,
+        "global_bypass_frequency": 186852
+      },
+      "hit_percent": {
+        "group_recent": 13.7235107421875,
+        "group_frequency": 10.83380126953125,
+        "group_weight": 12.074462890625,
+        "group_oracle": 20.8853759765625,
+        "layer_lru": 0.6712646484375,
+        "global_lru": 0.0,
+        "global_slru": 0.0,
+        "global_belady": 24.73004150390625,
+        "global_bypass_frequency": 11.404541015625
+      },
+      "group_recent_vs_global_bypass_frequency": {
+        "mean_pp": 2.3189697265625,
+        "percentile_95_pp": [
+          2.0341156005859373,
+          2.6116378784179686
+        ],
+        "wins": 20,
+        "n": 20,
+        "min_pp": 0.51025390625,
+        "max_pp": 4.111328125
+      }
+    },
+    {
+      "q": 4,
+      "total_slots": 168,
+      "requests": 1638400,
+      "hits": {
+        "group_recent": 383901,
+        "group_frequency": 297187,
+        "group_weight": 355798,
+        "group_oracle": 590803,
+        "layer_lru": 51326,
+        "global_lru": 0,
+        "global_slru": 0,
+        "global_belady": 656230,
+        "global_bypass_frequency": 306307
+      },
+      "hit_percent": {
+        "group_recent": 23.43145751953125,
+        "group_frequency": 18.13885498046875,
+        "group_weight": 21.7161865234375,
+        "group_oracle": 36.05975341796875,
+        "layer_lru": 3.1326904296875,
+        "global_lru": 0.0,
+        "global_slru": 0.0,
+        "global_belady": 40.0531005859375,
+        "global_bypass_frequency": 18.69549560546875
+      }
+    },
+    {
+      "q": 8,
+      "total_slots": 328,
+      "requests": 1638400,
+      "hits": {
+        "group_recent": 576577,
+        "group_frequency": 463665,
+        "group_weight": 576577,
+        "group_oracle": 857031,
+        "layer_lru": 407733,
+        "global_lru": 576577,
+        "global_slru": 77238,
+        "global_belady": 897049,
+        "global_bypass_frequency": 471800
+      },
+      "hit_percent": {
+        "group_recent": 35.19146728515625,
+        "group_frequency": 28.29986572265625,
+        "group_weight": 35.19146728515625,
+        "group_oracle": 52.30902099609375,
+        "layer_lru": 24.88604736328125,
+        "global_lru": 35.19146728515625,
+        "global_slru": 4.7142333984375,
+        "global_belady": 54.75152587890625,
+        "global_bypass_frequency": 28.79638671875
+      }
+    }
+  ],
+  "deepseek": [
+    {
+      "q": 1,
+      "total_slots": 46,
+      "requests": 1474560,
+      "hits": {
+        "group_recent": 130779,
+        "group_frequency": 110856,
+        "group_oracle": 204356,
+        "layer_lru": 4358,
+        "global_lru": 0,
+        "global_slru": 0,
+        "global_belady": 251072,
+        "global_bypass_frequency": 118507
+      },
+      "hit_percent": {
+        "group_recent": 8.8690185546875,
+        "group_frequency": 7.517903645833333,
+        "group_oracle": 13.858778211805555,
+        "layer_lru": 0.2955457899305556,
+        "global_lru": 0.0,
+        "global_slru": 0.0,
+        "global_belady": 17.02690972222222,
+        "global_bypass_frequency": 8.03677029079861
+      }
+    },
+    {
+      "q": 2,
+      "total_slots": 86,
+      "requests": 1474560,
+      "hits": {
+        "group_recent": 227317,
+        "group_frequency": 191549,
+        "group_oracle": 367752,
+        "layer_lru": 16305,
+        "global_lru": 0,
+        "global_slru": 0,
+        "global_belady": 424066,
+        "global_bypass_frequency": 198351
+      },
+      "hit_percent": {
+        "group_recent": 15.41592068142361,
+        "group_frequency": 12.990247938368055,
+        "group_oracle": 24.939778645833332,
+        "layer_lru": 1.1057535807291667,
+        "global_lru": 0.0,
+        "global_slru": 0.0,
+        "global_belady": 28.75881618923611,
+        "global_bypass_frequency": 13.4515380859375
+      },
+      "group_recent_vs_global_bypass_frequency": {
+        "mean_pp": 1.964382595486111,
+        "percentile_95_pp": [
+          1.4023098415798614,
+          2.5339202880859375
+        ],
+        "wins": 10,
+        "n": 12,
+        "min_pp": -0.8235677083333334,
+        "max_pp": 3.897298177083333
+      }
+    },
+    {
+      "q": 4,
+      "total_slots": 166,
+      "requests": 1474560,
+      "hits": {
+        "group_recent": 358938,
+        "group_frequency": 308809,
+        "group_oracle": 585043,
+        "layer_lru": 86703,
+        "global_lru": 0,
+        "global_slru": 0,
+        "global_belady": 632748,
+        "global_bypass_frequency": 314214
+      },
+      "hit_percent": {
+        "group_recent": 24.342041015625,
+        "group_frequency": 20.94245062934028,
+        "group_oracle": 39.67576768663194,
+        "layer_lru": 5.879923502604167,
+        "global_lru": 0.0,
+        "global_slru": 0.0,
+        "global_belady": 42.910970052083336,
+        "global_bypass_frequency": 21.309000651041668
+      }
+    },
+    {
+      "q": 6,
+      "total_slots": 246,
+      "requests": 1474560,
+      "hits": {
+        "group_recent": 437086,
+        "group_frequency": 397480,
+        "group_oracle": 710993,
+        "layer_lru": 318454,
+        "global_lru": 437086,
+        "global_slru": 88059,
+        "global_belady": 749325,
+        "global_bypass_frequency": 401283
+      },
+      "hit_percent": {
+        "group_recent": 29.64179144965278,
+        "group_frequency": 26.95583767361111,
+        "group_oracle": 48.21729871961806,
+        "layer_lru": 21.596544053819443,
+        "global_lru": 29.64179144965278,
+        "global_slru": 5.971883138020833,
+        "global_belady": 50.816853841145836,
+        "global_bypass_frequency": 27.2137451171875
+      }
+    }
+  ],
+  "sage_adaptive": {
+    "diff": {
+      "mean_pp": 0.14578683035714288,
+      "percentile_95_pp": [
+        0.0819614955357143,
+        0.2096819196428572
+      ],
+      "wins": 17,
+      "n": 20,
+      "min_pp": -0.38364955357142855,
+      "max_pp": 0.4827008928571429
+    },
+    "fixed_percent": 13.7958984375,
+    "adaptive_percent": 13.941685267857142
+  },
+  "deepseek_adaptive": {
+    "diff": {
+      "mean_pp": -0.0755931712962963,
+      "percentile_95_pp": [
+        -0.2418258101851852,
+        0.10085177951388868
+      ],
+      "wins": 4,
+      "n": 12,
+      "min_pp": -0.5503472222222222,
+      "max_pp": 0.6883680555555555
+    },
+    "fixed_percent": 15.284866898148149,
+    "adaptive_percent": 15.209273726851851
+  }
+}
